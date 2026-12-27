@@ -1,5 +1,9 @@
 # Wallet
 
+[![CI](https://github.com/Huzeyfe-ckr/Wallet/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Huzeyfe-ckr/Wallet/actions/workflows/ci.yml)
+
+**[Ouvrir l'app](https://huzeyfe-ckr.github.io/Wallet/)** : gratuite, sans compte, avec un exemple pour l'essayer.
+
 Cette app web suit le budget d'un stage en Turquie : je gagne en euros, je
 dépense en livres, et je veux savoir chaque jour ce qu'il me reste.
 
@@ -16,7 +20,7 @@ dépense en livres, et je veux savoir chaque jour ce qu'il me reste.
 - **Comprendre** ses dépenses : courbe du mois, répartition, comparaison sur six mois, calendrier, conseils chiffrés.
 - **Garder la main** sur ses données : export CSV, sauvegarde, restauration.
 
-L'app s'installe sur un téléphone, marche hors ligne et suit le thème clair ou sombre.
+L'app marche hors ligne après une première visite et suit le thème clair ou sombre.
 
 ![Convertisseur : 100 euros en livres et dans d'autres devises](docs/captures/convertir.jpg)
 
@@ -26,11 +30,37 @@ L'app s'installe sur un téléphone, marche hors ligne et suit le thème clair o
 
 *Les captures montrent les données d'exemple fournies avec l'app.*
 
+## Bien démarrer
+
+1. Ouvre la page Budget et donne ton total du mois : « Répartir » propose un montant par poste.
+2. Mets à 0 ce qui ne te concerne pas. L'argent libéré va aux autres postes, sauf logement et factures.
+3. Ajoute tes dépenses fixes, tes rentrées d'argent et tes dates de séjour.
+4. Note chaque dépense avec le bouton **+**. L'accueil dit ce qu'il reste pour aujourd'hui.
+
+### Sur un téléphone
+
+| Téléphone | Installation |
+|---|---|
+| iPhone | ouvrir l'app dans Safari, puis Partager > « Sur l'écran d'accueil » |
+| Android | ouvrir l'app dans Chrome, puis menu ⋮ > « Installer l'application » ou « Ajouter à l'écran d'accueil » |
+
+Chaque appareil garde ses propres données. Pour en changer : Réglages >
+Sauvegarder sur l'ancien, puis Restaurer sur le nouveau.
+
+## Taux de change
+
+Les taux viennent de l'API publique et sans clé de [Frankfurter](https://frankfurter.dev).
+L'app les relit une fois par jour. Sans réseau, elle garde les derniers connus.
+Le taux de ta banque peut les remplacer, dans les réglages. Une dépense garde le
+taux du jour où tu l'as notée.
+
 ## Lancer le projet
 
 Il faut [Node.js](https://nodejs.org) 22 ou plus récent.
 
 ```bash
+git clone https://github.com/Huzeyfe-ckr/Wallet.git
+cd Wallet
 npm install
 npm run dev
 ```
@@ -54,7 +84,8 @@ src/
   pages/       un fichier par écran
 ```
 
-React 19, TypeScript, Vite et Vitest. Pas de serveur, pas de compte.
+React 19, TypeScript, Vite et Vitest. Pas de serveur : chaque envoi sur `main`
+passe les tests, puis met l'app à jour sur GitHub Pages.
 
 ## Suivi du projet
 
@@ -66,5 +97,5 @@ React 19, TypeScript, Vite et Vitest. Pas de serveur, pas de compte.
 ## Vie privée
 
 Les dépenses restent dans le navigateur. La seule requête réseau demande les taux
-de change à [Frankfurter](https://frankfurter.dev), une fois par jour ou quand on
-clique sur « Mettre à jour ». Elle ne contient aucune donnée personnelle.
+de change, une fois par jour ou quand on clique sur « Mettre à jour ». Elle ne
+contient aucune donnée personnelle.
