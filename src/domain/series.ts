@@ -1,4 +1,4 @@
-import { getCategory } from './categories'
+import { getCategory, isFixed, type Category } from './categories'
 import { addDays, addMonths, countDays, firstDay, lastDay, monthOf } from './dates'
 import { valueIn } from './money'
 import type { Currency, Expense, ISODate, MonthKey } from './types'
@@ -55,6 +55,7 @@ export function monthlyTotals(
   lastMonth: MonthKey,
   count: number,
   currency: Currency,
+  categories: readonly Category[],
 ): MonthTotal[] {
   const months = Array.from({ length: count }, (_, index) => addMonths(lastMonth, index - count + 1))
   const totals = new Map(months.map((month) => [month, { month, besoins: 0, envies: 0, total: 0 }]))
@@ -62,7 +63,7 @@ export function monthlyTotals(
     const entry = totals.get(monthOf(expense.date))
     if (!entry) continue
     const value = valueIn(expense, currency)
-    entry[getCategory(expense.category).kind === 'besoin' ? 'besoins' : 'envies'] += value
+    entry[getCategory(expense.category, categories).kind === 'besoin' ? 'besoins' : 'envies'] += value
     entry.total += value
   }
   return [...totals.values()]
@@ -70,5 +71,5 @@ export function monthlyTotals(
 
 /** Dépenses courantes : sans le loyer ni les factures, qui écraseraient les autres jours. */
 export function withoutFixed(expenses: readonly Expense[]): Expense[] {
-  return expenses.filter(({ category }) => !getCategory(category).fixed)
+  return expenses.filter(({ category }) => !isFixed(category))
 }

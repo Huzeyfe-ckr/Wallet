@@ -13,7 +13,7 @@ import { RecurringForm } from './RecurringForm'
 
 /** Loyer, factures, abonnements : tout ce qui revient chaque mois. */
 export function RecurringSection() {
-  const { data, dispatch, rates } = useApp()
+  const { data, dispatch, categories, rates } = useApp()
   const { notify } = useUI()
   const money = useMoney()
   const [form, setForm] = useState<{ item?: Recurring } | null>(null)
@@ -33,15 +33,16 @@ export function RecurringSection() {
       ) : (
         <ul className="list">
           {items.map((item) => {
+            const category = getCategory(item.category, categories)
             const next = nextOccurrence(item, data.stay)
             return (
               <li key={item.id}>
                 <button type="button" className="list-row" onClick={() => setForm({ item })}>
                   <span className="list-icon">
-                    <CategoryIcon id={item.category} />
+                    <CategoryIcon category={category} />
                   </span>
                   <span className="list-main">
-                    <strong>{item.note || getCategory(item.category).label}</strong>
+                    <strong>{item.note || category.label}</strong>
                     <span className="muted">
                       {next ? `prochaine le ${formatShortDate(next)}` : 'plus d’échéance avant le retour'}
                     </span>

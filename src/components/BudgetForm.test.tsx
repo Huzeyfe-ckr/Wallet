@@ -1,13 +1,18 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, expect, it, vi } from 'vitest'
+import type { ReactElement } from 'react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { AppProvider } from '../state/AppState'
 import { BudgetForm } from './BudgetForm'
 
+beforeEach(() => localStorage.clear())
 afterEach(cleanup)
+
+const show = (form: ReactElement) => render(<AppProvider>{form}</AppProvider>)
 
 it('répartit un total, accepte un ajustement et enregistre', async () => {
   const onSubmit = vi.fn()
-  render(<BudgetForm budget={{ currency: 'EUR', amounts: {} }} rates={{ TRY: 50 }} onSubmit={onSubmit} onCancel={vi.fn()} />)
+  show(<BudgetForm budget={{ currency: 'EUR', amounts: {} }} rates={{ TRY: 50 }} onSubmit={onSubmit} onCancel={vi.fn()} />)
   await userEvent.type(screen.getByLabelText('Total par mois'), '1000')
   await userEvent.click(screen.getByRole('button', { name: 'Répartir' }))
   const courses = screen.getByLabelText(/^Courses/)
@@ -20,7 +25,7 @@ it('répartit un total, accepte un ajustement et enregistre', async () => {
 })
 
 it('convertit les montants quand la devise change', async () => {
-  render(
+  show(
     <BudgetForm budget={{ currency: 'EUR', amounts: { courses: 10000 } }} rates={{ TRY: 50 }} onSubmit={vi.fn()} onCancel={vi.fn()} />,
   )
   await userEvent.click(screen.getByLabelText('₺'))

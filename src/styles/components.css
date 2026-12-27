@@ -272,6 +272,44 @@ button.list-row:hover strong {
   outline-offset: 2px;
 }
 
+button.category-choice {
+  border-style: dashed;
+  background: none;
+  color: var(--ink-2);
+}
+
+.category-editor {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.dialog-body > .category-editor {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.category-editor .switch {
+  justify-self: start;
+  background: var(--surface);
+}
+
+.icon-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.icon-choices .category-choice {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
 .category-choice input {
   position: absolute;
   opacity: 0;
@@ -696,6 +734,10 @@ input[aria-invalid='true'] {
   gap: 20px;
 }
 
+.today > .button {
+  justify-self: start;
+}
+
 .hero {
   font-size: clamp(3rem, 12vw, 4.25rem);
   font-weight: 700;
@@ -796,6 +838,6 @@ input[aria-invalid='true'] {
   color: var(--good);
 }
 
-.stack > .button.danger {
+.stack > .button {
   justify-self: start;
 }

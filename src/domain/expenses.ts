@@ -1,4 +1,4 @@
-import { getCategory } from './categories'
+import { getCategory, type Category } from './categories'
 import { monthOf } from './dates'
 import { valueIn } from './money'
 import type { CategoryId, Currency, Expense, ISODate, MonthKey, Rates } from './types'
@@ -18,13 +18,17 @@ function normalize(text: string): string {
     .replaceAll('ı', 'i')
 }
 
-export function filterExpenses(expenses: readonly Expense[], filter: ExpenseFilter): Expense[] {
+export function filterExpenses(
+  expenses: readonly Expense[],
+  filter: ExpenseFilter,
+  categories: readonly Category[],
+): Expense[] {
   const text = normalize(filter.text?.trim() ?? '')
   return expenses.filter(
     (expense) =>
       (!filter.month || monthOf(expense.date) === filter.month) &&
       (!filter.category || expense.category === filter.category) &&
-      (!text || normalize(`${expense.note} ${getCategory(expense.category).label}`).includes(text)),
+      (!text || normalize(`${expense.note} ${getCategory(expense.category, categories).label}`).includes(text)),
   )
 }
 

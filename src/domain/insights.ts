@@ -1,5 +1,5 @@
 import { spentByCategory, sumAmounts, type Amounts } from './budget'
-import { CATEGORIES } from './categories'
+import type { Category } from './categories'
 import { addDays, addMonths, countDays, firstDay, formatMonth, lastDay, monthOf, weekdayOf } from './dates'
 import { convert, valueIn } from './money'
 import { monthOutlook } from './outlook'
@@ -16,6 +16,7 @@ export interface Insight {
 
 interface Input {
   expenses: readonly Expense[]
+  categories: readonly Category[]
   /** Budget du mois, dans la devise affichée. */
   budget: Amounts
   month: MonthKey
@@ -38,7 +39,18 @@ const MIN_SMALL_COUNT = 10
 /** Arrondit à l'unité affichée, pour que l'écart soit celui des deux nombres écrits. */
 const toUnit = (amount: number) => Math.round(amount / 100) * 100
 
-export function findInsights({ expenses, budget, month, today, currency, rates, stay, reserved, format }: Input): Insight[] {
+export function findInsights({
+  expenses,
+  categories,
+  budget,
+  month,
+  today,
+  currency,
+  rates,
+  stay,
+  reserved,
+  format,
+}: Input): Insight[] {
   const isCurrent = month === monthOf(today)
   const end = isCurrent ? today : lastDay(month)
   const elapsed = countDays(firstDay(month), end)
@@ -54,7 +66,7 @@ export function findInsights({ expenses, budget, month, today, currency, rates, 
   // 1. Les catégories qui vont dépasser leur budget au rythme actuel.
   if (isCurrent) {
     const daysLeft = countDays(today, lastDay(month)) - 1
-    for (const { id, label, fixed } of CATEGORIES) {
+    for (const { id, label, fixed } of categories) {
       const limit = budget[id] ?? 0
       const used = spent[id] ?? 0
       if (fixed || limit === 0 || used >= limit || daysLeft === 0) continue
@@ -79,7 +91,7 @@ export function findInsights({ expenses, budget, month, today, currency, rates, 
     previousMonth,
     currency,
   )
-  const rises = CATEGORIES.map(({ id, label }) => ({ id, label, now: spent[id] ?? 0, then: before[id] ?? 0 }))
+  const rises = categories.map(({ id, label }) => ({ id, label, now: spent[id] ?? 0, then: before[id] ?? 0 }))
     .filter(({ now, then }) => then > 0 && now - then >= notable && now >= then * 1.25)
     .sort((a, b) => b.now - b.then - (a.now - a.then))
   const rise = rises[0]

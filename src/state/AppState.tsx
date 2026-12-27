@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from 'react'
+import { withCustom, type Category } from '../domain/categories'
 import { todayISO } from '../domain/dates'
 import { toReference } from '../domain/expenses'
 import type { Expense, ISODate, Rates } from '../domain/types'
@@ -11,6 +12,8 @@ interface AppState {
   dispatch: Dispatch<Action>
   /** Dépenses dans la devise du budget : à utiliser pour tout total ou graphique. */
   aggregated: Expense[]
+  /** Catégories de l'app et de l'utilisateur, dans l'ordre d'affichage. */
+  categories: readonly Category[]
   /** Taux du jour. */
   rates: Rates
   /** Date du jour ; suit le passage de minuit quand l'app reste ouverte. */
@@ -76,6 +79,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', follow)
   }, [])
 
+  const categories = useMemo(() => withCustom(data.categories), [data.categories])
   const rates = useMemo(() => currentRates(data.settings), [data.settings])
   const aggregated = useMemo(
     () => toReference(data.expenses, data.budget.currency, rates),
@@ -83,8 +87,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo(
-    () => ({ data, dispatch, aggregated, rates, today, unreadable: loaded.unreadable, saveFailed }),
-    [data, aggregated, rates, today, loaded, saveFailed],
+    () => ({ data, dispatch, aggregated, categories, rates, today, unreadable: loaded.unreadable, saveFailed }),
+    [data, aggregated, categories, rates, today, loaded, saveFailed],
   )
   return <Context value={value}>{children}</Context>
 }

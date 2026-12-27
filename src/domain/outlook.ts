@@ -1,4 +1,4 @@
-import { getCategory } from './categories'
+import { isFixed } from './categories'
 import { countDays, firstDay, lastDay, monthOf } from './dates'
 import { valueIn } from './money'
 import type { Currency, Expense, ISODate, Stay } from './types'
@@ -49,7 +49,7 @@ export function monthOutlook({ expenses, budget, today, currency, stay, reserved
     const value = valueIn(expense, currency)
     spent += value
     if (expense.date === today) spentToday += value
-    if (getCategory(expense.category).fixed) fixed += value
+    if (isFixed(expense.category)) fixed += value
     else if (expense.date <= today) current += value
   }
 

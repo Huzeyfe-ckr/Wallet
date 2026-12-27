@@ -16,7 +16,7 @@ const count = (total: number, word: string) => `${total} ${word}${total > 1 ? 's
 
 /** Export, sauvegarde, restauration et remise à zéro. */
 export function DataSection() {
-  const { data, dispatch, rates } = useApp()
+  const { data, dispatch, categories, rates } = useApp()
   const { notify } = useUI()
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState(false)
@@ -65,7 +65,7 @@ export function DataSection() {
           type="button"
           className="button"
           disabled={data.expenses.length === 0}
-          onClick={() => download(`wallet-depenses-${todayISO()}.csv`, toCSV(data.expenses, rates), 'text/csv')}
+          onClick={() => download(`wallet-depenses-${todayISO()}.csv`, toCSV(data.expenses, rates, categories), 'text/csv')}
         >
           Exporter en CSV
         </button>
@@ -89,7 +89,7 @@ export function DataSection() {
             <p>
               {pending.kind === 'restaurer'
                 ? `Elle contient ${count(pending.data.expenses.length, 'dépense')}. Elle remplacera ${count(data.expenses.length, 'dépense')} enregistrée${data.expenses.length > 1 ? 's' : ''} ici.`
-                : `${count(data.expenses.length, 'dépense')}, ton budget, tes rentrées et tes dépenses fixes seront effacés.`}
+                : `${count(data.expenses.length, 'dépense')}, ton budget, tes rentrées, tes catégories et tes dépenses fixes seront effacés.`}
             </p>
             <div className="form-actions">
               <button type="button" className="button" onClick={() => setPending(null)}>
