@@ -1,7 +1,7 @@
 import type { AppData } from '../state/reducer'
 import { emptyData } from '../state/reducer'
 import { isCategoryId } from './categories'
-import type { Currency, Expense, Settings } from './types'
+import type { Budget, Currency, Expense, Settings } from './types'
 
 /** Version du format enregistré. À augmenter si un champ change de sens. */
 export const SCHEMA_VERSION = 1
@@ -28,6 +28,14 @@ function parseExpense(value: unknown): Expense | null {
   return { id, date, amount, currency, rate, category, note: typeof note === 'string' ? note : '' }
 }
 
+function parseBudget(value: unknown): Budget | null {
+  if (value === undefined) return emptyData.budget
+  if (!isObject(value) || !isCurrency(value.currency) || !isObject(value.amounts)) return null
+  const entries = Object.entries(value.amounts)
+  if (!entries.every(([id, amount]) => isCategoryId(id) && isAmount(amount))) return null
+  return { currency: value.currency, amounts: Object.fromEntries(entries) }
+}
+
 function parseSettings(value: unknown): Settings {
   const defaults = emptyData.settings
   if (!isObject(value)) return defaults
@@ -50,8 +58,9 @@ function parseList<T>(value: unknown, parse: (item: unknown) => T | null): T[] |
 export function parseAppData(value: unknown): AppData | null {
   if (!isObject(value) || value.version !== SCHEMA_VERSION) return null
   const expenses = parseList(value.expenses, parseExpense)
-  if (!expenses) return null
-  return { expenses, settings: parseSettings(value.settings) }
+  const budget = parseBudget(value.budget)
+  if (!expenses || !budget) return null
+  return { expenses, budget, settings: parseSettings(value.settings) }
 }
 
 export function serialize(data: AppData): string {

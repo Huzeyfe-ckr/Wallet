@@ -21,7 +21,11 @@ describe('stockage local', () => {
   })
 
   it('retrouve ce qui a été enregistré', () => {
-    const data = { ...emptyData, expenses: [expense] }
+    const data = {
+      ...emptyData,
+      expenses: [expense],
+      budget: { currency: 'EUR' as const, amounts: { courses: 15000 } },
+    }
     expect(save(data)).toBe(true)
     expect(load()).toEqual({ data, unreadable: false })
   })

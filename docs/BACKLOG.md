@@ -20,7 +20,7 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 
 | US | En tant que stagiaire, je veux… | Afin de… | Points | Statut |
 |---|---|---|---|---|
-| US-05 | fixer un budget par mois et par catégorie | me donner des limites | 5 | À faire |
+| US-05 | fixer un budget par mois et par catégorie | me donner des limites | 5 | Fait |
 | US-06 | voir ce que je peux dépenser par jour | décider sur le moment | 5 | À faire |
 | US-07 | noter mes rentrées d'argent et mes dates de stage | tenir jusqu'à la fin du séjour | 5 | À faire |
 
