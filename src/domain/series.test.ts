@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CATEGORIES, withCustom } from './categories'
 import { cumulative, monthlyTotals, withoutFixed } from './series'
 import type { Expense } from './types'
 
@@ -34,7 +35,7 @@ describe('cumulative', () => {
 describe('monthlyTotals', () => {
   it('garde les mois vides et sépare besoins et envies', () => {
     const expenses = [make('2026-12-10', 300), make('2027-02-10', 200, 'loisirs'), make('2027-02-11', 50)]
-    expect(monthlyTotals(expenses, '2027-02', 3, 'EUR')).toEqual([
+    expect(monthlyTotals(expenses, '2027-02', 3, 'EUR', CATEGORIES)).toEqual([
       { month: '2026-12', besoins: 300, envies: 0, total: 300 },
       { month: '2027-01', besoins: 0, envies: 0, total: 0 },
       { month: '2027-02', besoins: 50, envies: 200, total: 250 },
@@ -45,4 +46,10 @@ describe('monthlyTotals', () => {
 it('écarte le loyer et les factures', () => {
   const expenses = [make('2027-02-01', 400, 'logement'), make('2027-02-01', 20), make('2027-02-01', 30, 'factures')]
   expect(withoutFixed(expenses).map(({ amount }) => amount)).toEqual([20])
+})
+
+it('range une catégorie personnelle dans le type choisi', () => {
+  const categories = withCustom([{ id: 'perso-1', label: 'Études', kind: 'besoin', icon: 'etudes' }])
+  const expense = make('2027-02-03', 700, 'perso-1')
+  expect(monthlyTotals([expense], '2027-02', 1, 'EUR', categories)[0]).toMatchObject({ besoins: 700, envies: 0 })
 })

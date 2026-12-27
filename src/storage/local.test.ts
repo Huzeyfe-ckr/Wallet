@@ -24,7 +24,8 @@ describe('stockage local', () => {
   it('retrouve ce qui a été enregistré', () => {
     const data = {
       ...emptyData,
-      expenses: [expense],
+      categories: [{ id: 'perso-1', label: 'Voyages', kind: 'envie' as const, icon: 'avion' }],
+      expenses: [expense, { ...expense, id: 'v', category: 'perso-1' }],
       budget: { currency: 'EUR' as const, amounts: { courses: 15000 } },
       incomes: [{ id: 'b', date: '2027-01-02', amount: 60000, currency: 'EUR' as const, rates: { TRY: 55 }, label: 'Bourse' }],
       recurring: [
@@ -84,6 +85,7 @@ describe('stockage local', () => {
     ['du texte cassé', '{oups'],
     ['une version inconnue', JSON.stringify({ version: 99, expenses: [] })],
     ['une date impossible', JSON.stringify({ version: 2, expenses: [{ ...expense, date: '2027-02-31' }] })],
+    ['une catégorie inconnue', JSON.stringify({ version: 2, expenses: [{ ...expense, category: 'rien' }] })],
     ['un montant négatif', JSON.stringify({ version: 2, expenses: [{ ...expense, amount: -5 }] })],
   ])('garde une copie de secours face à %s', (_, raw) => {
     localStorage.setItem(STORAGE_KEY, raw)

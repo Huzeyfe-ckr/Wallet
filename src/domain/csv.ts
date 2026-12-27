@@ -1,4 +1,4 @@
-import { getCategory } from './categories'
+import { getCategory, type Category } from './categories'
 import { rateBetween, valueIn } from './money'
 import type { Expense, Rates } from './types'
 
@@ -13,12 +13,12 @@ function text(value: string): string {
 }
 
 /** CSV au format attendu par un tableur en français : point-virgule et virgule décimale. */
-export function toCSV(expenses: readonly Expense[], today: Rates): string {
+export function toCSV(expenses: readonly Expense[], today: Rates, categories: readonly Category[]): string {
   const rows = expenses
     .toSorted((a, b) => a.date.localeCompare(b.date))
     .map((expense) => [
       expense.date,
-      text(getCategory(expense.category).label),
+      text(getCategory(expense.category, categories).label),
       text(expense.note),
       number(expense.amount / 100),
       expense.currency,

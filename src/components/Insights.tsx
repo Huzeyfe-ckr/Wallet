@@ -10,13 +10,14 @@ import { useReserved } from '../state/useReserved'
 const ICONS = { alerte: TriangleAlert, info: Lightbulb, bien: CircleCheck }
 
 export function Insights({ month, budget }: { month: MonthKey; budget: Amounts }) {
-  const { data, aggregated: expenses, rates, today } = useApp()
+  const { data, aggregated: expenses, categories, rates, today } = useApp()
   const { stay, settings } = data
   const reserved = useReserved()
   const insights = useMemo(
     () =>
       findInsights({
         expenses,
+        categories,
         budget,
         month,
         today,
@@ -26,7 +27,7 @@ export function Insights({ month, budget }: { month: MonthKey; budget: Amounts }
         reserved,
         format: (amount) => formatMoney(amount, settings.display, true),
       }),
-    [expenses, budget, month, today, settings.display, rates, stay, reserved],
+    [expenses, categories, budget, month, today, settings.display, rates, stay, reserved],
   )
   if (insights.length === 0) return null
 

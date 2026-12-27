@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CATEGORIES } from './categories'
 import { findInsights } from './insights'
 import type { Expense } from './types'
 
@@ -14,6 +15,7 @@ const make = (date: string, amount: number, category: Expense['category'] = 'cou
 })
 
 const base = {
+  categories: CATEGORIES,
   budget: {},
   month: '2027-03',
   today: '2027-03-10',

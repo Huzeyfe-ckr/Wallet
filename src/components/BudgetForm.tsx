@@ -1,19 +1,22 @@
+import { Plus } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { suggestBudget, sumAmounts, type Amounts } from '../domain/budget'
-import { CATEGORIES } from '../domain/categories'
+import type { Category } from '../domain/categories'
 import { convert, formatInput, formatMoney, parseAmount } from '../domain/money'
 import type { Budget, CategoryId, Currency, Rates } from '../domain/types'
+import { useApp } from '../state/AppState'
+import { CategoryEditor } from './CategoryEditor'
 import { CategoryIcon } from './CategoryIcon'
 import { CurrencySwitch } from './CurrencySwitch'
 
-type Inputs = Partial<Record<CategoryId, string>>
+type Inputs = Record<CategoryId, string>
 
 const toInputs = (amounts: Amounts): Inputs =>
   Object.fromEntries(Object.entries(amounts).map(([id, amount]) => [id, amount > 0 ? formatInput(amount) : '']))
 
-function toAmounts(inputs: Inputs): Amounts {
+function toAmounts(inputs: Inputs, categories: readonly Category[]): Amounts {
   const amounts: Amounts = {}
-  for (const { id } of CATEGORIES) {
+  for (const { id } of categories) {
     const amount = parseAmount(inputs[id] ?? '')
     if (amount !== null) amounts[id] = amount
   }
@@ -32,10 +35,12 @@ interface Props {
 
 export function BudgetForm({ budget, rates, onSubmit, onCancel }: Props) {
   const id = useId()
+  const { categories, dispatch } = useApp()
+  const [creating, setCreating] = useState(false)
   const [currency, setCurrency] = useState(budget.currency)
   const [total, setTotal] = useState('')
   const [inputs, setInputs] = useState(() => toInputs(budget.amounts))
-  const amounts = toAmounts(inputs)
+  const amounts = toAmounts(inputs, categories)
   const parsedTotal = parseAmount(total)
   const hasError = Object.values(inputs).some(isInvalid)
 
@@ -82,10 +87,10 @@ export function BudgetForm({ budget, rates, onSubmit, onCancel }: Props) {
       <p className="muted">« Répartir » propose un point de départ. Ajuste ensuite chaque ligne à ta situation.</p>
 
       <div className="stack">
-        {CATEGORIES.map((category) => (
+        {categories.map((category) => (
           <div className="budget-input" key={category.id}>
             <span className="list-icon">
-              <CategoryIcon id={category.id} />
+              <CategoryIcon category={category} />
             </span>
             <label htmlFor={`${id}-${category.id}`}>
               {category.label}
@@ -103,6 +108,19 @@ export function BudgetForm({ budget, rates, onSubmit, onCancel }: Props) {
             />
           </div>
         ))}
+        {creating ? (
+          <CategoryEditor
+            onCancel={() => setCreating(false)}
+            onSave={(category) => {
+              dispatch({ type: 'category/save', category })
+              setCreating(false)
+            }}
+          />
+        ) : (
+          <button type="button" className="button" onClick={() => setCreating(true)}>
+            <Plus size={18} aria-hidden /> Nouvelle catégorie
+          </button>
+        )}
         <p className="total-line">
           <span>Total</span>
           <span>{formatMoney(sumAmounts(amounts), currency)}</span>

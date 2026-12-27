@@ -88,6 +88,7 @@ export function createDemo(today: ISODate, settings: Settings = emptyData.settin
 
   return {
     demo: true,
+    categories: [],
     expenses,
     incomes,
     budget: { currency: 'EUR', amounts: { ...suggestBudget(90000), logement: 36000, courses: 14000 } },

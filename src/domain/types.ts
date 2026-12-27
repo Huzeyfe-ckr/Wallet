@@ -1,13 +1,12 @@
-export type CategoryId =
-  | 'logement'
-  | 'courses'
-  | 'restaurants'
-  | 'factures'
-  | 'transport'
-  | 'loisirs'
-  | 'achats'
-  | 'sante'
-  | 'divers'
+/** Identifiant d'une catégorie fournie avec l'app ou créée par l'utilisateur. */
+export type CategoryId = string
+
+export interface CustomCategory {
+  id: CategoryId
+  label: string
+  kind: 'besoin' | 'envie'
+  icon: string
+}
 
 /** Code à trois lettres : TRY, EUR, USD… */
 export type Currency = string
@@ -46,7 +45,7 @@ export interface Settings {
 /** Budget mensuel par catégorie, le même chaque mois. */
 export interface Budget {
   currency: Currency
-  amounts: Partial<Record<CategoryId, number>>
+  amounts: Record<CategoryId, number>
 }
 
 /** Argent reçu : gratification, bourse, aide de la famille… */
