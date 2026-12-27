@@ -1,9 +1,10 @@
 import { useId, useState, type FormEvent } from 'react'
 import { CATEGORIES } from '../domain/categories'
 import { todayISO } from '../domain/dates'
-import { parseAmount } from '../domain/money'
-import type { CategoryId, Expense } from '../domain/types'
+import { convert, formatMoney, formatRate, parseAmount } from '../domain/money'
+import type { CategoryId, Currency, Expense } from '../domain/types'
 import { CategoryIcon } from './CategoryIcon'
+import { CurrencySwitch } from './CurrencySwitch'
 
 export type ExpenseDraft = Omit<Expense, 'id'>
 
@@ -13,13 +14,24 @@ interface Errors {
   date?: string
 }
 
-export function ExpenseForm({ onSubmit, onCancel }: { onSubmit: (draft: ExpenseDraft) => void; onCancel?: () => void }) {
+interface Props {
+  /** Taux du jour, figé dans la dépense à l'enregistrement. */
+  rate: number
+  onSubmit: (draft: ExpenseDraft) => void
+  onCancel?: () => void
+}
+
+export function ExpenseForm({ rate, onSubmit, onCancel }: Props) {
   const id = useId()
   const [amount, setAmount] = useState('')
+  const [currency, setCurrency] = useState<Currency>('TRY')
   const [category, setCategory] = useState<CategoryId | null>(null)
   const [date, setDate] = useState(todayISO())
   const [note, setNote] = useState('')
   const [errors, setErrors] = useState<Errors>({})
+
+  const other: Currency = currency === 'TRY' ? 'EUR' : 'TRY'
+  const preview = parseAmount(amount)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -30,7 +42,7 @@ export function ExpenseForm({ onSubmit, onCancel }: { onSubmit: (draft: ExpenseD
     if (!date) found.date = 'Choisis une date.'
     setErrors(found)
     if (parsed === null || !category || !date) return
-    onSubmit({ amount: parsed, category, date, note: note.trim() })
+    onSubmit({ amount: parsed, currency, rate, category, date, note: note.trim() })
   }
 
   return (
@@ -49,8 +61,13 @@ export function ExpenseForm({ onSubmit, onCancel }: { onSubmit: (draft: ExpenseD
             aria-invalid={Boolean(errors.amount)}
             aria-describedby={errors.amount ? `${id}-amount-error` : undefined}
           />
-          <span aria-hidden>₺</span>
+          <CurrencySwitch label="Devise de la dépense" value={currency} onChange={setCurrency} />
         </div>
+        <p className="muted">
+          {preview === null
+            ? formatRate(rate)
+            : `Soit ${formatMoney(convert(preview, currency, other, rate), other)} (${formatRate(rate)})`}
+        </p>
         {errors.amount && (
           <p className="error" id={`${id}-amount-error`} role="alert">
             {errors.amount}
