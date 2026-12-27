@@ -43,6 +43,16 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 | US-14 | mettre à jour le taux de change en un clic | avoir des conversions justes | 2 | Fait |
 | US-15 | installer l'app sur mon téléphone et l'ouvrir hors ligne | noter une dépense sans réseau | 3 | Fait |
 
+## Sprint 5 : voyager (v1.1.0)
+
+| US | En tant que stagiaire, je veux… | Afin de… | Points | Statut |
+|---|---|---|---|---|
+| US-22 | une app qui s'appelle Wallet partout | avoir un nom compris par tout le monde | 2 | À faire |
+| US-23 | saisir et afficher mes montants dans n'importe quelle devise | gérer un voyage ou un achat en dollars | 8 | À faire |
+| US-24 | convertir un montant d'une devise à une autre | comparer un prix sur le moment | 3 | À faire |
+| US-25 | créer mes propres catégories de dépenses | suivre ce qui compte pour moi | 5 | À faire |
+| US-26 | répartir l'argent d'un poste que je mets à 0 | garder le même total sans tout recalculer | 3 | À faire |
+
 ## Plus tard
 
 | US | En tant que stagiaire, je veux… | Afin de… | Points | Statut |
@@ -115,3 +125,25 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 
 **US-16**
 - Un bandeau signale les données d'exemple, un bouton les efface.
+
+**US-22**
+- Le nom Wallet apparaît dans l'app, l'icône installée, les fichiers exportés et la documentation.
+- Les données enregistrées sous l'ancien nom sont reprises automatiquement.
+
+**US-23**
+- Les taux viennent d'une API et se mettent à jour une fois par jour, sans action.
+- Chaque dépense garde ses taux d'origine ; les données de la version 1.0 restent lisibles.
+- Hors ligne, les derniers taux connus restent utilisés. Un taux de banque peut remplacer celui de l'API.
+
+**US-24**
+- Le résultat suit la saisie ; les deux devises s'échangent en un clic.
+- Un montant converti peut devenir une dépense.
+
+**US-25**
+- Une catégorie se crée depuis une dépense ou depuis le budget.
+- Supprimer une catégorie déplace ses dépenses dans Divers.
+
+**US-26**
+- Mettre un poste à 0 partage son montant entre les autres, au prorata, et le total ne change pas.
+- Le logement et les factures ne reçoivent rien : leur montant ne se choisit pas.
+- La répartition peut être annulée.
