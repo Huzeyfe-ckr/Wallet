@@ -9,6 +9,8 @@ export type CategoryId =
   | 'sante'
   | 'divers'
 
+export type Currency = 'TRY' | 'EUR'
+
 /** Date locale au format AAAA-MM-JJ. */
 export type ISODate = string
 
@@ -17,6 +19,17 @@ export interface Expense {
   date: ISODate
   /** Montant en centimes (kuruş), pour éviter les erreurs d'arrondi. */
   amount: number
+  currency: Currency
+  /** Livres turques pour 1 euro, figé au moment de la saisie. */
+  rate: number
   category: CategoryId
   note: string
+}
+
+export interface Settings {
+  /** Devise dans laquelle tous les montants sont affichés. */
+  display: Currency
+  /** Livres turques pour 1 euro. */
+  rate: number
+  rateDate: ISODate
 }

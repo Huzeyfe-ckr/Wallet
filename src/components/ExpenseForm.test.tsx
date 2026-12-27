@@ -9,17 +9,31 @@ afterEach(cleanup)
 describe('ExpenseForm', () => {
   it('enregistre un montant, une catégorie, la date du jour et une note', async () => {
     const onSubmit = vi.fn()
-    render(<ExpenseForm onSubmit={onSubmit} />)
+    render(<ExpenseForm rate={55} onSubmit={onSubmit} />)
     await userEvent.type(screen.getByLabelText('Montant'), '85,50')
     await userEvent.click(screen.getByLabelText('Courses'))
     await userEvent.type(screen.getByLabelText(/Note/), ' Migros ')
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la dépense' }))
-    expect(onSubmit).toHaveBeenCalledWith({ amount: 8550, category: 'courses', date: todayISO(), note: 'Migros' })
+    expect(onSubmit).toHaveBeenCalledWith({
+      amount: 8550,
+      currency: 'TRY',
+      rate: 55,
+      category: 'courses',
+      date: todayISO(),
+      note: 'Migros',
+    })
+  })
+
+  it('montre la conversion pendant la saisie', async () => {
+    render(<ExpenseForm rate={50} onSubmit={vi.fn()} />)
+    await userEvent.click(screen.getByLabelText('€'))
+    await userEvent.type(screen.getByLabelText('Montant'), '10')
+    expect(screen.getByText(/Soit 500,00/)).toBeTruthy()
   })
 
   it('explique ce qui manque et n’enregistre rien', async () => {
     const onSubmit = vi.fn()
-    render(<ExpenseForm onSubmit={onSubmit} />)
+    render(<ExpenseForm rate={55} onSubmit={onSubmit} />)
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la dépense' }))
     expect(screen.getByText(/montant supérieur à zéro/)).toBeTruthy()
     expect(screen.getByText('Choisis une catégorie.')).toBeTruthy()
