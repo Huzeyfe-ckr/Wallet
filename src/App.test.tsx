@@ -34,6 +34,7 @@ it('ouvre chaque page avec des données, puis revient à l’accueil', () => {
     ['budget', 'Budget'],
     ['depenses', 'Dépenses'],
     ['analyses', 'Analyses'],
+    ['convertir', 'Convertir'],
     ['reglages', 'Réglages'],
   ] as const) {
     goTo(route)

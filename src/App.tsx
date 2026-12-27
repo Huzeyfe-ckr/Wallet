@@ -2,6 +2,7 @@ import { useEffect, type ComponentType } from 'react'
 import { Shell } from './components/Shell'
 import { AnalysisPage } from './pages/AnalysisPage'
 import { BudgetPage } from './pages/BudgetPage'
+import { ConverterPage } from './pages/ConverterPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { ExpensesPage } from './pages/ExpensesPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -12,6 +13,7 @@ import { useRoute } from './state/useRoute'
 const PAGES: Record<string, ComponentType> = {
   analyses: AnalysisPage,
   budget: BudgetPage,
+  convertir: ConverterPage,
   depenses: ExpensesPage,
   reglages: SettingsPage,
 }
