@@ -33,6 +33,9 @@ const SMALL = 500
 const MIN_DAYS = 5
 const MIN_SMALL_COUNT = 10
 
+/** Arrondit à l'unité affichée, pour que l'écart soit celui des deux nombres écrits. */
+const toUnit = (amount: number) => Math.round(amount / 100) * 100
+
 export function findInsights({ expenses, budget, month, today, currency, rate, stay, format }: Input): Insight[] {
   const isCurrent = month === monthOf(today)
   const end = isCurrent ? today : lastDay(month)
@@ -121,7 +124,7 @@ export function findInsights({ expenses, budget, month, today, currency, rate, s
       id: 'on-track',
       tone: 'bien',
       title: `Tu es dans les clous pour ${monthName}`,
-      detail: `Fin de mois prévue à ${format(projection)}, soit ${format(total - projection)} sous ton budget.`,
+      detail: `Fin de mois prévue à ${format(projection)}, soit ${format(toUnit(total) - toUnit(projection))} sous ton budget.`,
     })
   }
 
