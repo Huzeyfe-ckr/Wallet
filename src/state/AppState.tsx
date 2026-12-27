@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useState, type Dispatch, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from 'react'
 import { todayISO } from '../domain/dates'
 import type { ISODate } from '../domain/types'
 import { decode, load, save, STORAGE_KEY } from '../storage/local'
@@ -21,6 +21,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loaded] = useState(() => load())
   const [data, dispatch] = useReducer(reducer, loaded.data)
   const [saveFailed, setSaveFailed] = useState(false)
+  const saved = useRef(loaded.data)
 
   const [today, setToday] = useState(() => todayISO())
 
@@ -31,9 +32,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    // Rien n'a changé depuis le chargement : on n'écrit pas.
-    if (data !== loaded.data) setSaveFailed(!save(data))
-  }, [data, loaded])
+    // Rien n'a changé depuis la dernière écriture : on n'écrit pas.
+    if (data === saved.current) return
+    saved.current = data
+    setSaveFailed(!save(data))
+  }, [data])
 
   // Ajoute les dépenses fixes arrivées à échéance, au lancement et à minuit passé.
   useEffect(() => {

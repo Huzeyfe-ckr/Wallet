@@ -710,3 +710,7 @@ input[aria-invalid='true'] {
 .insights [data-tone='bien'] svg {
   color: var(--good);
 }
+
+.stack > .button.danger {
+  justify-self: start;
+}
