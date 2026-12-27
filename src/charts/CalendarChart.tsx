@@ -44,7 +44,7 @@ export function CalendarChart({ month }: { month: MonthKey }) {
       <div
         className="calendar"
         role="group"
-        aria-label={`Calendrier de ${formatMonth(month)}, plus foncé quand la dépense est forte. Flèches pour lire chaque jour.`}
+        aria-label={`Calendrier de ${formatMonth(month)}, plus intense quand la dépense est forte. Flèches pour lire chaque jour.`}
         tabIndex={0}
         onKeyDown={onKeyDown}
         onBlur={() => setActive(null)}

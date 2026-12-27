@@ -28,7 +28,9 @@ export function App() {
 
 function Main() {
   const route = useRoute()
-  useEffect(() => window.scrollTo(0, 0), [route])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [route])
   const Page = PAGES[route] ?? DashboardPage
   return (
     <Shell route={route}>

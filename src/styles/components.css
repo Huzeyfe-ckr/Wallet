@@ -681,3 +681,32 @@ input[aria-invalid='true'] {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Conseils */
+.insights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insights li {
+  display: flex;
+  gap: 12px;
+}
+
+.insights svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.insights [data-tone='alerte'] svg {
+  color: var(--critical);
+}
+
+.insights [data-tone='bien'] svg {
+  color: var(--good);
+}
