@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cumulative } from './series'
+import { cumulative, monthlyTotals, withoutFixed } from './series'
 import type { Expense } from './types'
 
 const make = (date: string, amount: number, category: Expense['category'] = 'courses'): Expense => ({
@@ -29,4 +29,20 @@ describe('cumulative', () => {
     expect(points[8]!.previous).toBe(0)
     expect(points[30]!.previous).toBe(700)
   })
+})
+
+describe('monthlyTotals', () => {
+  it('garde les mois vides et sépare besoins et envies', () => {
+    const expenses = [make('2026-12-10', 300), make('2027-02-10', 200, 'loisirs'), make('2027-02-11', 50)]
+    expect(monthlyTotals(expenses, '2027-02', 3, 'EUR')).toEqual([
+      { month: '2026-12', besoins: 300, envies: 0, total: 300 },
+      { month: '2027-01', besoins: 0, envies: 0, total: 0 },
+      { month: '2027-02', besoins: 50, envies: 200, total: 250 },
+    ])
+  })
+})
+
+it('écarte le loyer et les factures', () => {
+  const expenses = [make('2027-02-01', 400, 'logement'), make('2027-02-01', 20), make('2027-02-01', 30, 'factures')]
+  expect(withoutFixed(expenses).map(({ amount }) => amount)).toEqual([20])
 })

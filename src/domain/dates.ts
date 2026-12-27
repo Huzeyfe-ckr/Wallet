@@ -68,3 +68,15 @@ export function firstDay(month: MonthKey): ISODate {
 export function lastDay(month: MonthKey): ISODate {
   return addDays(firstDay(addMonths(month, 1)), -1)
 }
+
+const shortMonthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' })
+
+/** « janv. » */
+export function formatShortMonth(month: MonthKey): string {
+  return shortMonthFormat.format(toUTC(firstDay(month)))
+}
+
+/** Jour de la semaine, de 0 (lundi) à 6 (dimanche). */
+export function weekdayOf(date: ISODate): number {
+  return (toUTC(date).getUTCDay() + 6) % 7
+}
