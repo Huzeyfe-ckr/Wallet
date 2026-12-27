@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { App } from './App'
 
-it("affiche le nom de l'application", () => {
+it('ouvre l’app sur une liste vide', () => {
   render(<App />)
-  expect(screen.getByRole('heading', { name: 'Cüzdan' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Cüzdan' })).toBeTruthy()
+  expect(screen.getByText('Aucune dépense pour l’instant.')).toBeTruthy()
 })

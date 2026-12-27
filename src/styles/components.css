@@ -113,6 +113,8 @@
 }
 
 .list-amount {
+  display: grid;
+  justify-items: end;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -266,4 +268,70 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.inline-form .field {
+  flex: 1 1 180px;
+}
+
+/* Choix entre ₺ et € */
+.switch {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 1rem;
+}
+
+.switch label {
+  position: relative;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch label > span {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 38px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.switch :checked + span {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.switch :focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.topbar .switch {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.topbar .switch label > span {
+  color: var(--on-brand-2);
+}
+
+.topbar .switch :checked + span {
+  background: #fff;
+  color: #173a8c;
 }
