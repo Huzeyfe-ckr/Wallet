@@ -1,14 +1,20 @@
 import { useState } from 'react'
 import { BreakdownChart } from '../charts/BreakdownChart'
+import { CalendarChart } from '../charts/CalendarChart'
+import { MonthlyChart } from '../charts/MonthlyChart'
 import { MonthPicker } from '../components/MonthPicker'
+import { budgetIn, sumAmounts } from '../domain/budget'
 import { formatMonth, monthOf } from '../domain/dates'
 import { useApp } from '../state/AppState'
+import { useMoney } from '../state/useMoney'
 import { useUI } from '../state/UIState'
 
 export function AnalysisPage() {
   const { data, today } = useApp()
   const { openExpense } = useUI()
   const [month, setMonth] = useState(monthOf(today))
+  const { currency } = useMoney()
+  const budget = sumAmounts(budgetIn(data.budget, currency, data.settings.rate))
   const hasExpenses = data.expenses.some(({ date }) => monthOf(date) === month)
 
   return (
@@ -20,6 +26,8 @@ export function AnalysisPage() {
       {hasExpenses ? (
         <div className="dashboard">
           <BreakdownChart month={month} />
+          <MonthlyChart month={month} budget={budget} onSelect={setMonth} />
+          <CalendarChart month={month} />
         </div>
       ) : (
         <div className="card empty-card">
