@@ -44,12 +44,12 @@
 
 .button.primary {
   border-color: transparent;
-  background: var(--brand);
+  background: var(--primary);
   color: var(--on-brand);
 }
 
 .button.primary:hover {
-  background: color-mix(in oklab, var(--brand) 88%, white);
+  background: color-mix(in oklab, var(--primary) 88%, white);
 }
 
 .button.danger {
@@ -331,7 +331,7 @@ button.list-row:hover strong {
 }
 
 .switch :checked + span {
-  background: var(--brand);
+  background: var(--primary);
   color: var(--on-brand);
 }
 

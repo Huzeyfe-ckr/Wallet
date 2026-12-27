@@ -69,7 +69,7 @@ export function ExpensesPage() {
           value={category}
           onChange={(event) => setCategory(event.target.value as CategoryId | '')}
         >
-          <option value="">Toutes les catégories</option>
+          <option value="">Toutes catégories</option>
           {CATEGORIES.map(({ id, label }) => (
             <option key={id} value={id}>
               {label}
