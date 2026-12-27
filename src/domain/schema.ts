@@ -1,7 +1,7 @@
 import type { AppData } from '../state/reducer'
 import { emptyData } from '../state/reducer'
 import { isCategoryId } from './categories'
-import type { Budget, Currency, Expense, Settings } from './types'
+import type { Budget, Currency, Expense, Income, Settings, Stay } from './types'
 
 /** Version du format enregistré. À augmenter si un champ change de sens. */
 export const SCHEMA_VERSION = 1
@@ -26,6 +26,20 @@ function parseExpense(value: unknown): Expense | null {
   if (typeof id !== 'string' || !isDate(date) || !isAmount(amount)) return null
   if (!isCurrency(currency) || !isRate(rate) || !isCategoryId(category)) return null
   return { id, date, amount, currency, rate, category, note: typeof note === 'string' ? note : '' }
+}
+
+function parseIncome(value: unknown): Income | null {
+  if (!isObject(value)) return null
+  const { id, date, amount, currency, rate, label } = value
+  if (typeof id !== 'string' || !isDate(date) || !isAmount(amount)) return null
+  if (!isCurrency(currency) || !isRate(rate)) return null
+  return { id, date, amount, currency, rate, label: typeof label === 'string' ? label : '' }
+}
+
+/** Des dates absentes ou incohérentes se ressaisissent : pas de quoi bloquer l'app. */
+function parseStay(value: unknown): Stay | null {
+  if (!isObject(value) || !isDate(value.start) || !isDate(value.end) || value.start > value.end) return null
+  return { start: value.start, end: value.end }
 }
 
 function parseBudget(value: unknown): Budget | null {
@@ -58,9 +72,10 @@ function parseList<T>(value: unknown, parse: (item: unknown) => T | null): T[] |
 export function parseAppData(value: unknown): AppData | null {
   if (!isObject(value) || value.version !== SCHEMA_VERSION) return null
   const expenses = parseList(value.expenses, parseExpense)
+  const incomes = parseList(value.incomes, parseIncome)
   const budget = parseBudget(value.budget)
-  if (!expenses || !budget) return null
-  return { expenses, budget, settings: parseSettings(value.settings) }
+  if (!expenses || !incomes || !budget) return null
+  return { expenses, budget, incomes, stay: parseStay(value.stay), settings: parseSettings(value.settings) }
 }
 
 export function serialize(data: AppData): string {

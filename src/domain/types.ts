@@ -42,3 +42,19 @@ export interface Budget {
   currency: Currency
   amounts: Partial<Record<CategoryId, number>>
 }
+
+/** Argent reçu : gratification, bourse, aide de la famille… */
+export interface Income {
+  id: string
+  date: ISODate
+  amount: number
+  currency: Currency
+  rate: number
+  label: string
+}
+
+/** Dates du séjour, comprises. */
+export interface Stay {
+  start: ISODate
+  end: ISODate
+}

@@ -25,6 +25,8 @@ describe('stockage local', () => {
       ...emptyData,
       expenses: [expense],
       budget: { currency: 'EUR' as const, amounts: { courses: 15000 } },
+      incomes: [{ id: 'b', date: '2027-01-02', amount: 60000, currency: 'EUR' as const, rate: 55, label: 'Bourse' }],
+      stay: { start: '2027-01-01', end: '2027-06-30' },
     }
     expect(save(data)).toBe(true)
     expect(load()).toEqual({ data, unreadable: false })
