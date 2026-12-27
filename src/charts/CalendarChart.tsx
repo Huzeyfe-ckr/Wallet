@@ -11,12 +11,12 @@ const LEVELS = [1, 2, 3, 4, 5]
 const KEYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 
 export function CalendarChart({ month }: { month: MonthKey }) {
-  const { data, today } = useApp()
+  const { aggregated, today } = useApp()
   const money = useMoney()
   const [active, setActive] = useState<number | null>(null)
   const totals = useMemo(
-    () => dailyTotals(withoutFixed(data.expenses), month, money.currency),
-    [data.expenses, month, money.currency],
+    () => dailyTotals(withoutFixed(aggregated), month, money.currency),
+    [aggregated, month, money.currency],
   )
 
   const first = firstDay(month)

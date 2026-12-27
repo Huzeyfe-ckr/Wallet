@@ -18,9 +18,9 @@ const KINDS = [
 const MIN_LABELLED_SHARE = 0.12
 
 export function BreakdownChart({ month }: { month: MonthKey }) {
-  const { data } = useApp()
+  const { aggregated } = useApp()
   const money = useMoney()
-  const result = useMemo(() => breakdown(data.expenses, month, money.currency), [data.expenses, month, money.currency])
+  const result = useMemo(() => breakdown(aggregated, month, money.currency), [aggregated, month, money.currency])
   const highest = result.categories[0]?.amount ?? 1
   const previousName = formatMonth(addMonths(month, -1)).split(' ')[0]!
 

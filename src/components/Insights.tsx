@@ -10,8 +10,8 @@ import { useReserved } from '../state/useReserved'
 const ICONS = { alerte: TriangleAlert, info: Lightbulb, bien: CircleCheck }
 
 export function Insights({ month, budget }: { month: MonthKey; budget: Amounts }) {
-  const { data, today } = useApp()
-  const { expenses, stay, settings } = data
+  const { data, aggregated: expenses, today } = useApp()
+  const { stay, settings } = data
   const reserved = useReserved()
   const insights = useMemo(
     () =>

@@ -17,7 +17,7 @@ import { useReserved } from '../state/useReserved'
 const RECENT = 5
 
 export function DashboardPage() {
-  const { data, dispatch, today } = useApp()
+  const { data, dispatch, aggregated, today } = useApp()
   const { currency } = useMoney()
   const { expenses, settings } = data
   // L'exemple remplace tout : on ne le propose que s'il n'y a rien à perdre.
@@ -27,10 +27,10 @@ export function DashboardPage() {
   const total = sumAmounts(budget)
   const reserved = useReserved()
   const outlook = useMemo(
-    () => monthOutlook({ expenses, budget: total, today, currency, stay: data.stay, reserved }),
-    [expenses, total, today, currency, data.stay, reserved],
+    () => monthOutlook({ expenses: aggregated, budget: total, today, currency, stay: data.stay, reserved }),
+    [aggregated, total, today, currency, data.stay, reserved],
   )
-  const spent = useMemo(() => spentByCategory(expenses, monthOf(today), currency), [expenses, today, currency])
+  const spent = useMemo(() => spentByCategory(aggregated, monthOf(today), currency), [aggregated, today, currency])
   const recent = useMemo(
     () => groupByDay(expenses).flatMap((day) => day.expenses).slice(0, RECENT),
     [expenses],

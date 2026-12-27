@@ -28,13 +28,13 @@ interface Props {
 }
 
 export function MonthlyChart({ month, budget, onSelect }: Props) {
-  const { data } = useApp()
+  const { aggregated } = useApp()
   const money = useMoney()
   const [ref, width] = useWidth(480)
   const [active, setActive] = useState<number | null>(null)
   const months = useMemo(
-    () => monthlyTotals(data.expenses, month, COUNT, money.currency),
-    [data.expenses, month, money.currency],
+    () => monthlyTotals(aggregated, month, COUNT, money.currency),
+    [aggregated, month, money.currency],
   )
 
   const highest = Math.max(budget, ...months.map(({ total }) => total))

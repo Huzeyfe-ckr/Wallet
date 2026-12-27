@@ -12,7 +12,7 @@ import { useMoney } from '../state/useMoney'
 import { useUI } from '../state/UIState'
 
 export function BudgetPage() {
-  const { data, dispatch, today } = useApp()
+  const { data, dispatch, aggregated, today } = useApp()
   const { notify } = useUI()
   const money = useMoney()
   const [month, setMonth] = useState(monthOf(today))
@@ -20,8 +20,8 @@ export function BudgetPage() {
   const { rate } = data.settings
 
   const spent = useMemo(
-    () => spentByCategory(data.expenses, month, money.currency),
-    [data.expenses, month, money.currency],
+    () => spentByCategory(aggregated, month, money.currency),
+    [aggregated, month, money.currency],
   )
   const budget = useMemo(() => budgetIn(data.budget, money.currency, rate), [data.budget, money.currency, rate])
   const total = sumAmounts(budget)
