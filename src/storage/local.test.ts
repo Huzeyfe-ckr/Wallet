@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { serialize } from '../domain/schema'
 import type { Expense } from '../domain/types'
 import { emptyData } from '../state/reducer'
 import { load, RESCUE_KEY, save, STORAGE_KEY } from './local'
@@ -41,6 +42,25 @@ describe('stockage local', () => {
     }
     expect(save(data)).toBe(true)
     expect(load()).toEqual({ data, unreadable: false })
+  })
+
+  it('reprend les données enregistrées sous l’ancien nom de l’app', () => {
+    const data = { ...emptyData, expenses: [expense] }
+    localStorage.setItem('cuzdan', serialize(data))
+    expect(load()).toEqual({ data, unreadable: false })
+    expect(localStorage.getItem('cuzdan')).toBeNull()
+    expect(load()).toEqual({ data, unreadable: false })
+  })
+
+  it('garde l’ancienne copie si la nouvelle ne peut pas être écrite', () => {
+    const data = { ...emptyData, expenses: [expense] }
+    localStorage.setItem('cuzdan', serialize(data))
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    expect(load().data).toEqual(data)
+    full.mockRestore()
+    expect(localStorage.getItem('cuzdan')).not.toBeNull()
   })
 
   it.each([

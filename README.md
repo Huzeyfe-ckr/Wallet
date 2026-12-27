@@ -1,7 +1,6 @@
-# Cüzdan
+# Wallet
 
-*Cüzdan* veut dire « portefeuille » en turc. Cette app web suit le budget d'un
-stage en Turquie : je gagne en euros, je dépense en livres, et je veux savoir
+Cette app web suit le budget d'un stage en Turquie : je gagne en euros, je dépense en livres, et je veux savoir
 chaque jour ce qu'il me reste.
 
 ![Accueil : montant à dépenser aujourd'hui et courbe du mois](docs/captures/accueil.jpg)

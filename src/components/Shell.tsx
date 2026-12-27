@@ -33,7 +33,7 @@ export function Shell({ route, children }: Props) {
       <header className="topbar">
         <div className="topbar-inner">
           <a className="logo" href="#/">
-            Cüzdan
+            Wallet
           </a>
           <nav className="nav" aria-label="Pages">
             {NAV.map(({ route: target, label, icon: Icon }) => (
