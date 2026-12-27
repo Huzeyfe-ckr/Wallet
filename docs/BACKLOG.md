@@ -51,7 +51,7 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 | US-23 | saisir et afficher mes montants dans n'importe quelle devise | gérer un voyage ou un achat en dollars | 8 | Fait |
 | US-24 | convertir un montant d'une devise à une autre | comparer un prix sur le moment | 3 | Fait |
 | US-25 | créer mes propres catégories de dépenses | suivre ce qui compte pour moi | 5 | Fait |
-| US-26 | répartir l'argent d'un poste que je mets à 0 | garder le même total sans tout recalculer | 3 | À faire |
+| US-26 | répartir l'argent d'un poste que je mets à 0 | garder le même total sans tout recalculer | 3 | Fait |
 
 ## Plus tard
 
