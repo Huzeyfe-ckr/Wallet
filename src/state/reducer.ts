@@ -1,6 +1,8 @@
 import type { Budget, Expense, Income, Settings, Stay } from '../domain/types'
 
 export interface AppData {
+  /** Vrai tant que l'app montre les données d'exemple. */
+  demo?: true
   expenses: Expense[]
   budget: Budget
   incomes: Income[]
