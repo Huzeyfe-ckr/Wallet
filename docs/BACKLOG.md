@@ -29,7 +29,7 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 | US | En tant que stagiaire, je veux… | Afin de… | Points | Statut |
 |---|---|---|---|---|
 | US-16 | essayer l'app avec des données d'exemple | la découvrir sans tout saisir | 2 | Fait |
-| US-08 | voir mes dépenses cumulées face à mon budget | repérer un dérapage avant la fin du mois | 5 | À faire |
+| US-08 | voir mes dépenses cumulées face à mon budget | repérer un dérapage avant la fin du mois | 5 | Fait |
 | US-09 | voir la répartition par catégorie | savoir où part mon argent | 3 | À faire |
 | US-10 | comparer les mois et les jours | repérer mes habitudes | 5 | À faire |
 | US-11 | recevoir des conseils tirés de mes chiffres | savoir quoi ajuster | 3 | À faire |

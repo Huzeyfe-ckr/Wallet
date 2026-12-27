@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { CumulativeChart } from '../charts/CumulativeChart'
 import { CategoryBudgets } from '../components/CategoryBudgets'
 import { ExpenseRow } from '../components/ExpenseRow'
 import { StayCard } from '../components/StayCard'
@@ -64,11 +65,18 @@ export function DashboardPage() {
         </section>
       )}
 
+      {expenses.length > 0 && <CumulativeChart month={monthOf(today)} budget={total} />}
+
       {data.stay && <StayCard stay={data.stay} />}
 
       {sumAmounts(watched) > 0 && (
         <section className="stack half">
-          <h2>À surveiller</h2>
+          <div className="section-header">
+            <h2>À surveiller</h2>
+            <a className="text-link" href="#/budget">
+              Voir le budget
+            </a>
+          </div>
           <CategoryBudgets spent={watched} budget={watchedBudget} />
         </section>
       )}
