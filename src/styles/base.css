@@ -1,0 +1,112 @@
+/* Couleurs tirées des céramiques d'İznik : fond émail, cobalt, rouge corail. */
+:root {
+  color-scheme: light;
+  --page: #eef3f8;
+  --surface: #ffffff;
+  --surface-2: #f4f7fb;
+  --ink: #101d38;
+  --ink-2: #55627c;
+  --line: #dbe3ee;
+  --axis: #b4c0d2;
+  --brand: #173a8c;
+  --primary: #173a8c;
+  --on-brand: #ffffff;
+  --on-brand-2: #c3d1f0;
+  --accent: #1f56c9;
+  --accent-soft: #dfe9fb;
+  --series-1: #1f56c9;
+  --series-1-ink: #ffffff;
+  --series-2: #e8573f;
+  /* Intensité, du plus faible au plus fort, avec l'encre lisible dessus. */
+  --heat-1: #dbe7fb;
+  --heat-2: #a9c5f5;
+  --heat-3: #6f9bec;
+  --heat-4: #3a70dc;
+  --heat-5: #173a8c;
+  --heat-ink-low: #101d38;
+  --heat-ink-high: #ffffff;
+  --good: #0c7a3e;
+  --warning: #fbb315;
+  --critical: #c62f30;
+  --radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b1220;
+    --surface: #131c2e;
+    --surface-2: #1a2539;
+    --ink: #edf2fb;
+    --ink-2: #a0aec6;
+    --line: #26334b;
+    --axis: #43526e;
+    --brand: #142a5c;
+    --primary: #2f62d0;
+    --on-brand: #ffffff;
+    --on-brand-2: #b3c4ea;
+    --accent: #7ba7f7;
+    --accent-soft: #1e3157;
+    --series-1: #4a86f0;
+    --series-1-ink: #0b0b0b;
+    --series-2: #e0654f;
+    --heat-1: #1e3157;
+    --heat-2: #274684;
+    --heat-3: #3460b4;
+    --heat-4: #6a9af2;
+    --heat-5: #b4cdfb;
+    --heat-ink-low: #ffffff;
+    --heat-ink-high: #0b1220;
+    --good: #53c578;
+    --critical: #f07b7b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    400 16px/1.5 'Figtree Variable',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}

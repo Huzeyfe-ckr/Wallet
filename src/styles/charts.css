@@ -1,0 +1,385 @@
+/* Chaque série pose sa couleur dans --series ; le texte garde les encres du thème. */
+.series-1 {
+  --series: var(--series-1);
+  --series-ink: var(--series-1-ink);
+}
+
+.series-2 {
+  --series: var(--series-2);
+  --series-ink: #0b0b0b;
+}
+
+.series-muted {
+  --series: var(--axis);
+}
+
+.chart-card {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.chart-card figcaption {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chart-card figcaption .icon-button {
+  flex: none;
+  margin: -10px -10px -10px 0;
+}
+
+.chart {
+  position: relative;
+  min-width: 0;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  touch-action: pan-y;
+}
+
+.tick {
+  fill: var(--ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid {
+  stroke: var(--line);
+}
+
+.axis {
+  stroke: var(--axis);
+}
+
+.reference {
+  stroke: var(--ink-2);
+  stroke-dasharray: 6 4;
+  stroke-width: 1.5;
+}
+
+.reference-label {
+  fill: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  /* Halo : le texte reste lisible quand il croise la grille. */
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 5;
+}
+
+.line {
+  fill: none;
+  stroke: var(--series);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.area {
+  fill: var(--series);
+  opacity: 0.1;
+}
+
+.dot {
+  fill: var(--series);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.crosshair {
+  stroke: var(--axis);
+}
+
+/* Légende */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key {
+  flex: none;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--series);
+}
+
+.key.block {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* Info-bulle */
+.tooltip {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: 180px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgb(10 20 45 / 0.14);
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+
+.tooltip-title {
+  color: var(--ink-2);
+}
+
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tooltip-row span:last-child {
+  color: var(--ink-2);
+}
+
+/* Tableau équivalent */
+.table-scroll {
+  max-height: 340px;
+  overflow: auto;
+}
+
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table-scroll th:first-child {
+  font-weight: 500;
+  text-align: left;
+}
+
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* Partage besoins / envies */
+.segments {
+  display: flex;
+  gap: 2px;
+}
+
+.segments > div {
+  flex-basis: 0;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--series);
+  color: var(--series-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+/* Barres horizontales */
+.bars {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 9.5em 1fr 5em;
+  gap: 12px;
+  align-items: center;
+  min-height: 36px;
+  border-radius: 6px;
+}
+
+.bars li:hover .bar {
+  filter: brightness(1.12);
+}
+
+.bar-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.bar-label svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.bar {
+  display: block;
+  min-width: 3px;
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+  background: var(--series);
+}
+
+.bar-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  .bars li {
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 6px 0;
+  }
+
+  .bar-track {
+    grid-row: 2;
+    grid-column: span 2;
+  }
+}
+
+/* Colonnes mensuelles */
+.column {
+  fill: var(--series);
+}
+
+.band {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.band.active {
+  fill: var(--ink);
+  fill-opacity: 0.05;
+}
+
+.tick.selected {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.cap-label {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Calendrier d'intensité */
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  max-width: 560px;
+}
+
+.calendar-head {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.day {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.day.future {
+  background: none;
+  opacity: 0.6;
+}
+
+.day.active {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.heat-1,
+.heat-2,
+.heat-3 {
+  color: var(--heat-ink-low);
+}
+
+.heat-4,
+.heat-5 {
+  color: var(--heat-ink-high);
+}
+
+.heat-1 {
+  background: var(--heat-1);
+}
+
+.heat-2 {
+  background: var(--heat-2);
+}
+
+.heat-3 {
+  background: var(--heat-3);
+}
+
+.heat-4 {
+  background: var(--heat-4);
+}
+
+.heat-5 {
+  background: var(--heat-5);
+}
+
+.heat-scale {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.heat-scale i {
+  width: 24px;
+  height: 10px;
+}
+
+.heat-scale span:first-child {
+  margin-right: 6px;
+}
+
+.heat-scale span:last-child {
+  margin-left: 6px;
+}
