@@ -5,7 +5,14 @@ import { useApp } from '../state/AppState'
 import { useMoney } from '../state/useMoney'
 
 /** Le chiffre qui compte : combien dépenser aujourd'hui. */
-export function TodayCard({ outlook, budget }: { outlook: MonthOutlook; budget: number }) {
+interface Props {
+  outlook: MonthOutlook
+  budget: number
+  /** Dépenses fixes encore à payer ce mois-ci. */
+  reserved: number
+}
+
+export function TodayCard({ outlook, budget, reserved }: Props) {
   const { data, today } = useApp()
   const money = useMoney()
   const month = formatMonth(monthOf(today)).split(' ')[0]
@@ -42,7 +49,10 @@ export function TodayCard({ outlook, budget }: { outlook: MonthOutlook; budget: 
         </div>
         <div>
           <dt>Reste du mois</dt>
-          <dd className="value">{money.format(left, true)}</dd>
+          <dd>
+            <span className="value">{money.format(left, true)}</span>{' '}
+            {reserved > 0 && <span className="muted">dont {money.format(reserved, true)} réservés</span>}
+          </dd>
         </div>
         <div>
           <dt>Prévision fin {month}</dt>
