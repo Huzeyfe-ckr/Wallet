@@ -1,12 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from 'react'
 import { todayISO } from '../domain/dates'
-import type { ISODate } from '../domain/types'
+import { toReference } from '../domain/expenses'
+import type { Expense, ISODate } from '../domain/types'
 import { decode, load, save, STORAGE_KEY } from '../storage/local'
 import { reducer, type Action, type AppData } from './reducer'
 
 interface AppState {
   data: AppData
   dispatch: Dispatch<Action>
+  /** Dépenses dans la devise du budget : à utiliser pour tout total ou graphique. */
+  aggregated: Expense[]
   /** Date du jour ; suit le passage de minuit quand l'app reste ouverte. */
   today: ISODate
   /** Des données existaient au démarrage mais n'ont pas pu être lues. */
@@ -56,9 +59,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', follow)
   }, [])
 
+  const aggregated = useMemo(
+    () => toReference(data.expenses, data.budget.currency, data.settings.rate),
+    [data.expenses, data.budget.currency, data.settings.rate],
+  )
+
   const value = useMemo(
-    () => ({ data, dispatch, today, unreadable: loaded.unreadable, saveFailed }),
-    [data, today, loaded, saveFailed],
+    () => ({ data, dispatch, aggregated, today, unreadable: loaded.unreadable, saveFailed }),
+    [data, aggregated, today, loaded, saveFailed],
   )
   return <Context value={value}>{children}</Context>
 }

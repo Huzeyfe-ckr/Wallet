@@ -1,6 +1,7 @@
 import { getCategory } from './categories'
 import { monthOf } from './dates'
-import type { CategoryId, Expense, ISODate, MonthKey } from './types'
+import { valueIn } from './money'
+import type { CategoryId, Currency, Expense, ISODate, MonthKey } from './types'
 
 export interface ExpenseFilter {
   month?: MonthKey
@@ -42,4 +43,18 @@ export function groupByDay(expenses: readonly Expense[]): { date: ISODate; expen
 
 export function listMonths(expenses: readonly Expense[]): MonthKey[] {
   return [...new Set(expenses.map((expense) => monthOf(expense.date)))].sort().reverse()
+}
+
+/**
+ * Réécrit les dépenses dans la devise du budget, avec leur taux d'époque, puis
+ * au taux du jour pour l'affichage. Totaux et budget suivent ainsi la même
+ * règle : passer de l'euro à la livre ne change pas la réponse.
+ */
+export function toReference(expenses: readonly Expense[], reference: Currency, rate: number): Expense[] {
+  return expenses.map((expense) => ({
+    ...expense,
+    amount: valueIn(expense, reference),
+    currency: reference,
+    rate,
+  }))
 }

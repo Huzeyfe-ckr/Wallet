@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { toReference } from './expenses'
+import { convert } from './money'
 import { monthOutlook } from './outlook'
 import type { Expense } from './types'
 
@@ -59,4 +61,19 @@ describe('monthOutlook', () => {
   it('ignore les autres mois', () => {
     expect(monthOutlook({ expenses: [make('2026-12-31', 5000)], budget: 80000, today: '2027-01-04', currency: 'EUR' }).spent).toBe(0)
   })
+})
+
+it('donne la même réponse en euros et en livres, même si le taux a bougé', () => {
+  const rate = 60
+  const lira = (date: string, amount: number, then: number): Expense => ({
+    ...make(date, amount),
+    currency: 'TRY',
+    rate: then,
+  })
+  const expenses = toReference([lira('2027-01-03', 1000000, 50), lira('2027-01-12', 800000, 55)], 'EUR', rate)
+  const inEuros = monthOutlook({ expenses, budget: 80000, today: '2027-01-22', currency: 'EUR' })
+  const inLira = monthOutlook({ expenses, budget: 80000 * rate, today: '2027-01-22', currency: 'TRY' })
+  // Un centime d'euro près, l'arrondi de la division.
+  expect(Math.abs(inLira.leftToday - convert(inEuros.leftToday, 'EUR', 'TRY', rate))).toBeLessThanOrEqual(rate)
+  expect(inLira.left).toBe(convert(inEuros.left, 'EUR', 'TRY', rate))
 })

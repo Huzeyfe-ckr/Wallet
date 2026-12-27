@@ -13,14 +13,14 @@ const HEIGHT = 260
 const MARGIN = { top: 22, right: 12, bottom: 28, left: 56 }
 
 export function CumulativeChart({ month, budget }: { month: MonthKey; budget: number }) {
-  const { data, today } = useApp()
+  const { aggregated, today } = useApp()
   const money = useMoney()
   const [ref, width] = useWidth()
   const [active, setActive] = useState<number | null>(null)
 
   const points = useMemo(
-    () => cumulative(data.expenses, month, today, money.currency),
-    [data.expenses, month, today, money.currency],
+    () => cumulative(aggregated, month, today, money.currency),
+    [aggregated, month, today, money.currency],
   )
   const known = points.filter((point) => point.current !== null)
   const last = known.at(-1)
