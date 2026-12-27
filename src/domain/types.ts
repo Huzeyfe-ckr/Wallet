@@ -36,3 +36,9 @@ export interface Settings {
   rate: number
   rateDate: ISODate
 }
+
+/** Budget mensuel par catégorie, le même chaque mois. */
+export interface Budget {
+  currency: Currency
+  amounts: Partial<Record<CategoryId, number>>
+}

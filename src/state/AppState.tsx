@@ -1,10 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type Dispatch, type ReactNode } from 'react'
+import { todayISO } from '../domain/dates'
+import type { ISODate } from '../domain/types'
 import { decode, load, save, STORAGE_KEY } from '../storage/local'
 import { reducer, type Action, type AppData } from './reducer'
 
 interface AppState {
   data: AppData
   dispatch: Dispatch<Action>
+  /** Date du jour ; suit le passage de minuit quand l'app reste ouverte. */
+  today: ISODate
   /** Des données existaient au démarrage mais n'ont pas pu être lues. */
   unreadable: boolean
   /** Le navigateur refuse d'enregistrer. */
@@ -17,6 +21,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loaded] = useState(() => load())
   const [data, dispatch] = useReducer(reducer, loaded.data)
   const [saveFailed, setSaveFailed] = useState(false)
+
+  const [today, setToday] = useState(() => todayISO())
+
+  useEffect(() => {
+    const refresh = () => setToday(todayISO())
+    document.addEventListener('visibilitychange', refresh)
+    return () => document.removeEventListener('visibilitychange', refresh)
+  }, [])
 
   useEffect(() => {
     // Rien n'a changé depuis le chargement : on n'écrit pas.
@@ -35,8 +47,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ data, dispatch, unreadable: loaded.unreadable, saveFailed }),
-    [data, loaded, saveFailed],
+    () => ({ data, dispatch, today, unreadable: loaded.unreadable, saveFailed }),
+    [data, today, loaded, saveFailed],
   )
   return <Context value={value}>{children}</Context>
 }

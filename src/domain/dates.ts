@@ -44,3 +44,8 @@ export function monthOf(date: ISODate): MonthKey {
 export function formatMonth(month: MonthKey): string {
   return monthFormat.format(toUTC(`${month}-01`))
 }
+
+export function addMonths(month: MonthKey, count: number): MonthKey {
+  const [year, index] = month.split('-').map(Number) as [number, number]
+  return new Date(Date.UTC(year, index - 1 + count, 1)).toISOString().slice(0, 7)
+}
