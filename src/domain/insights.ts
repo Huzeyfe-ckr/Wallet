@@ -118,7 +118,7 @@ export function findInsights({ expenses, budget, month, today, currency, rate, s
 
   // 5. Le mois entier reste sous le budget.
   const total = sumAmounts(budget)
-  const { projection } = monthOutlook(expenses, total, today, currency, stay)
+  const { projection } = monthOutlook({ expenses, budget: total, today, currency, stay })
   if (isCurrent && total > 0 && projection !== null && projection <= total) {
     insights.push({
       id: 'on-track',

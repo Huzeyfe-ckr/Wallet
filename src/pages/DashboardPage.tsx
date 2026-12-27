@@ -24,7 +24,10 @@ export function DashboardPage() {
 
   const budget = useMemo(() => budgetIn(data.budget, currency, settings.rate), [data.budget, currency, settings.rate])
   const total = sumAmounts(budget)
-  const outlook = useMemo(() => monthOutlook(expenses, total, today, currency, data.stay), [expenses, total, today, currency, data.stay])
+  const outlook = useMemo(
+    () => monthOutlook({ expenses, budget: total, today, currency, stay: data.stay }),
+    [expenses, total, today, currency, data.stay],
+  )
   const spent = useMemo(() => spentByCategory(expenses, monthOf(today), currency), [expenses, today, currency])
   const recent = useMemo(
     () => groupByDay(expenses).flatMap((day) => day.expenses).slice(0, RECENT),

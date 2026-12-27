@@ -19,13 +19,16 @@ export interface MonthOutlook {
 /** En dessous, un seul gros achat fausserait la prévision. */
 const MIN_DAYS_FOR_PROJECTION = 5
 
-export function monthOutlook(
-  expenses: readonly Expense[],
-  budget: number,
-  today: ISODate,
-  currency: Currency,
-  stay: Stay | null = null,
-): MonthOutlook {
+interface Input {
+  expenses: readonly Expense[]
+  /** Budget total du mois, dans la devise demandée. */
+  budget: number
+  today: ISODate
+  currency: Currency
+  stay?: Stay | null
+}
+
+export function monthOutlook({ expenses, budget, today, currency, stay }: Input): MonthOutlook {
   const month = monthOf(today)
   let from = firstDay(month)
   let to = lastDay(month)
