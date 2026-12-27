@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { Shell } from './components/Shell'
+import { AnalysisPage } from './pages/AnalysisPage'
 import { BudgetPage } from './pages/BudgetPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { ExpensesPage } from './pages/ExpensesPage'
@@ -9,6 +10,7 @@ import { UIProvider } from './state/UIState'
 import { useRoute } from './state/useRoute'
 
 const PAGES: Record<string, ComponentType> = {
+  analyses: AnalysisPage,
   budget: BudgetPage,
   depenses: ExpensesPage,
   reglages: SettingsPage,

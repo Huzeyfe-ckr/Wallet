@@ -1,10 +1,12 @@
 /* Chaque série pose sa couleur dans --series ; le texte garde les encres du thème. */
 .series-1 {
   --series: var(--series-1);
+  --series-ink: var(--series-1-ink);
 }
 
 .series-2 {
   --series: var(--series-2);
+  --series-ink: #0b0b0b;
 }
 
 .series-muted {
@@ -187,4 +189,84 @@
   background: var(--surface);
   color: var(--ink-2);
   font-weight: 600;
+}
+
+/* Partage besoins / envies */
+.segments {
+  display: flex;
+  gap: 2px;
+}
+
+.segments > div {
+  flex-basis: 0;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--series);
+  color: var(--series-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+/* Barres horizontales */
+.bars {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 9.5em 1fr 5em;
+  gap: 12px;
+  align-items: center;
+  min-height: 36px;
+  border-radius: 6px;
+}
+
+.bars li:hover .bar {
+  filter: brightness(1.12);
+}
+
+.bar-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.bar-label svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.bar {
+  display: block;
+  min-width: 3px;
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+  background: var(--series);
+}
+
+.bar-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  .bars li {
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 6px 0;
+  }
+
+  .bar-track {
+    grid-row: 2;
+    grid-column: span 2;
+  }
 }

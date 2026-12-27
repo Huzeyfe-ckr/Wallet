@@ -15,6 +15,7 @@
   --accent: #1f56c9;
   --accent-soft: #dfe9fb;
   --series-1: #1f56c9;
+  --series-1-ink: #ffffff;
   --series-2: #e8573f;
   --good: #0c7a3e;
   --warning: #fbb315;
@@ -39,6 +40,7 @@
     --accent: #7ba7f7;
     --accent-soft: #1e3157;
     --series-1: #4a86f0;
+    --series-1-ink: #0b0b0b;
     --series-2: #e0654f;
     --good: #53c578;
     --critical: #f07b7b;
