@@ -1,3 +1,4 @@
+import { DataSection } from '../components/DataSection'
 import { RateForm } from '../components/RateForm'
 
 export function SettingsPage() {
@@ -8,6 +9,7 @@ export function SettingsPage() {
       </header>
       <div className="stack-lg narrow">
         <RateForm />
+        <DataSection />
       </div>
     </>
   )
