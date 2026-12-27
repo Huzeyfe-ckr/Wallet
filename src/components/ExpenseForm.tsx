@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { CATEGORIES } from '../domain/categories'
 import { todayISO } from '../domain/dates'
-import { convert, formatMoney, formatRate, parseAmount } from '../domain/money'
+import { convert, formatInput, formatMoney, formatRate, parseAmount } from '../domain/money'
 import type { CategoryId, Currency, Expense } from '../domain/types'
 import { CategoryIcon } from './CategoryIcon'
 import { CurrencySwitch } from './CurrencySwitch'
@@ -17,17 +17,21 @@ interface Errors {
 interface Props {
   /** Taux du jour, figé dans la dépense à l'enregistrement. */
   rate: number
+  /** Dépense à modifier ; elle garde son taux d'origine. */
+  initial?: Expense
   onSubmit: (draft: ExpenseDraft) => void
   onCancel?: () => void
+  onDelete?: () => void
 }
 
-export function ExpenseForm({ rate, onSubmit, onCancel }: Props) {
+export function ExpenseForm({ rate: currentRate, initial, onSubmit, onCancel, onDelete }: Props) {
   const id = useId()
-  const [amount, setAmount] = useState('')
-  const [currency, setCurrency] = useState<Currency>('TRY')
-  const [category, setCategory] = useState<CategoryId | null>(null)
-  const [date, setDate] = useState(todayISO())
-  const [note, setNote] = useState('')
+  const rate = initial?.rate ?? currentRate
+  const [amount, setAmount] = useState(initial ? formatInput(initial.amount) : '')
+  const [currency, setCurrency] = useState<Currency>(initial?.currency ?? 'TRY')
+  const [category, setCategory] = useState<CategoryId | null>(initial?.category ?? null)
+  const [date, setDate] = useState(initial?.date ?? todayISO())
+  const [note, setNote] = useState(initial?.note ?? '')
   const [errors, setErrors] = useState<Errors>({})
 
   const other: Currency = currency === 'TRY' ? 'EUR' : 'TRY'
@@ -122,13 +126,18 @@ export function ExpenseForm({ rate, onSubmit, onCancel }: Props) {
       </div>
 
       <div className="form-actions">
+        {onDelete && (
+          <button type="button" className="button danger" onClick={onDelete}>
+            Supprimer
+          </button>
+        )}
         {onCancel && (
           <button type="button" className="button" onClick={onCancel}>
             Annuler
           </button>
         )}
         <button type="submit" className="button primary">
-          Enregistrer la dépense
+          {initial ? 'Enregistrer' : 'Enregistrer la dépense'}
         </button>
       </div>
     </form>
