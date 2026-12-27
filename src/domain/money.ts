@@ -1,3 +1,5 @@
+import type { Currency, Expense } from './types'
+
 /**
  * Lit un montant tapé à la main et le rend en centimes, ou `null` s'il est
  * invalide. Accepte les écritures française (1 250,50) et turque (1.250,50).
@@ -21,7 +23,7 @@ export function parseAmount(input: string): number | null {
 const formatters = new Map<string, Intl.NumberFormat>()
 
 /** Affiche des centimes en monnaie. `round` masque les centimes. */
-export function formatMoney(amount: number, currency = 'TRY', round = false): string {
+export function formatMoney(amount: number, currency: Currency = 'TRY', round = false): string {
   const key = `${currency}-${round}`
   let formatter = formatters.get(key)
   if (!formatter) {
@@ -36,4 +38,21 @@ export function formatMoney(amount: number, currency = 'TRY', round = false): st
     formatters.set(key, formatter)
   }
   return formatter.format(amount / 100)
+}
+
+/** Convertit des centimes. `rate` : livres turques pour 1 euro. */
+export function convert(amount: number, from: Currency, to: Currency, rate: number): number {
+  if (from === to) return amount
+  return Math.round(from === 'EUR' ? amount * rate : amount / rate)
+}
+
+/** Valeur d'une dépense dans une devise, au taux figé le jour de la saisie. */
+export function valueIn(entry: Pick<Expense, 'amount' | 'currency' | 'rate'>, currency: Currency): number {
+  return convert(entry.amount, entry.currency, currency, entry.rate)
+}
+
+const rateFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+export function formatRate(rate: number): string {
+  return `1 € = ${rateFormat.format(rate)} ₺`
 }

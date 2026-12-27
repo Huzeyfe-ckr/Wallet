@@ -21,3 +21,15 @@ const dayFormat = new Intl.DateTimeFormat('fr-FR', {
 export function formatDay(date: ISODate): string {
   return dayFormat.format(toUTC(date))
 }
+
+const shortFormat = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** « 4 janv. 2027 » */
+export function formatShortDate(date: ISODate): string {
+  return shortFormat.format(toUTC(date))
+}

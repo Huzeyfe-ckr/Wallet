@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMoney, parseAmount } from './money'
+import { convert, formatMoney, parseAmount, valueIn } from './money'
 
 describe('parseAmount', () => {
   it.each([
@@ -23,4 +23,19 @@ describe('parseAmount', () => {
 it('affiche les livres et les euros', () => {
   expect(formatMoney(125050).replace(/\s/g, ' ')).toBe('1 250,50 ₺')
   expect(formatMoney(125050, 'EUR', true).replace(/\s/g, ' ')).toBe('1 251 €')
+})
+
+describe('convert', () => {
+  it('passe d’une devise à l’autre', () => {
+    expect(convert(1000, 'EUR', 'TRY', 55)).toBe(55000)
+    expect(convert(55000, 'TRY', 'EUR', 55)).toBe(1000)
+  })
+
+  it('ne touche pas au montant si la devise est la même', () => {
+    expect(convert(12345, 'TRY', 'TRY', 55)).toBe(12345)
+  })
+
+  it('utilise le taux figé de la dépense', () => {
+    expect(valueIn({ amount: 50000, currency: 'TRY', rate: 50 }, 'EUR')).toBe(1000)
+  })
 })
