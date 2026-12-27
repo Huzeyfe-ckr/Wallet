@@ -9,5 +9,5 @@ coverage/
 .claude/
 
 # Sauvegardes exportées depuis l'app : données personnelles
-cuzdan-sauvegarde-*.json
-cuzdan-depenses-*.csv
+*-sauvegarde-*.json
+*-depenses-*.csv

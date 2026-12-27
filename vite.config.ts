@@ -12,8 +12,8 @@ export default defineConfig({
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       manifest: {
-        name: 'Cüzdan, budget de stage',
-        short_name: 'Cüzdan',
+        name: 'Wallet, budget de stage',
+        short_name: 'Wallet',
         description: 'Budget de stage en Turquie, en livres et en euros.',
         lang: 'fr',
         start_url: './',
