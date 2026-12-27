@@ -48,6 +48,14 @@ describe('monthOutlook', () => {
     expect(outlook.projection).toBe(15000)
   })
 
+  it('met de côté les dépenses fixes à venir', () => {
+    const expenses = [make('2027-01-03', 10000)]
+    const outlook = monthOutlook({ expenses, budget: 80000, today: '2027-01-22', currency: 'EUR', reserved: 40000 })
+    expect(outlook.left).toBe(70000)
+    expect(outlook.leftToday).toBe(3000)
+    expect(outlook.projection).toBe(Math.round(40000 + (10000 / 22) * 31))
+  })
+
   it('ignore les autres mois', () => {
     expect(monthOutlook({ expenses: [make('2026-12-31', 5000)], budget: 80000, today: '2027-01-04', currency: 'EUR' }).spent).toBe(0)
   })

@@ -20,6 +20,7 @@ const base = {
   currency: 'EUR' as const,
   rate: 50,
   stay: null,
+  reserved: 0,
   format: (amount: number) => `${Math.round(amount / 100)} €`,
 }
 const find = (id: string, input: Partial<Parameters<typeof findInsights>[0]> & { expenses: Expense[] }) =>

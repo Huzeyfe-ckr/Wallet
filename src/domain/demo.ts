@@ -34,10 +34,10 @@ const HABITS: Habit[] = [
   { category: 'divers', notes: ['Laverie', 'Coiffeur'], chance: [0.05, 0.06], price: [120, 550] },
 ]
 
-const MONTHLY: { day: number; category: CategoryId; note: string; price: number }[] = [
-  { day: 1, category: 'logement', note: 'Loyer de la chambre', price: 19500 },
-  { day: 5, category: 'factures', note: 'Internet et mobile', price: 950 },
-  { day: 12, category: 'factures', note: 'Électricité et gaz', price: 1250 },
+const MONTHLY: { id: string; day: string; category: CategoryId; note: string; price: number }[] = [
+  { id: 'loyer', day: '01', category: 'logement', note: 'Loyer de la chambre', price: 19500 },
+  { id: 'mobile', day: '05', category: 'factures', note: 'Internet et mobile', price: 950 },
+  { id: 'energie', day: '12', category: 'factures', note: 'Électricité et gaz', price: 1250 },
 ]
 
 const MONTHS_BEFORE = 3
@@ -54,7 +54,7 @@ export function createDemo(today: ISODate): AppData {
 
   for (let index = 0; index < days; index++) {
     const date = addDays(start, index)
-    const day = Number(date.slice(8))
+    const day = date.slice(8)
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay()
     const weekend = weekday === 0 || weekday === 6
     // La livre baisse un peu chaque jour, comme le vivrait la personne sur place.
@@ -90,6 +90,15 @@ export function createDemo(today: ISODate): AppData {
     expenses,
     incomes,
     budget: { currency: 'EUR', amounts: { ...suggestBudget(90000), logement: 36000, courses: 14000 } },
+    recurring: MONTHLY.map(({ id, day, category, note, price }) => ({
+      id: `demo-${id}`,
+      note,
+      amount: price * 100,
+      currency: 'TRY',
+      category,
+      start: `${start.slice(0, 7)}-${day}`,
+      lastMonth: day <= today.slice(8) ? month : addMonths(month, -1),
+    })),
     stay: { start, end },
     settings: { display: 'EUR', rate: 55.17, rateDate: today },
   }

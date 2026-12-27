@@ -24,6 +24,8 @@ interface Input {
   /** Taux du jour, pour exprimer les seuils dans la devise affichée. */
   rate: number
   stay: Stay | null
+  /** Dépenses fixes encore à payer ce mois-ci. */
+  reserved: number
   format: (amount: number) => string
 }
 
@@ -36,7 +38,7 @@ const MIN_SMALL_COUNT = 10
 /** Arrondit à l'unité affichée, pour que l'écart soit celui des deux nombres écrits. */
 const toUnit = (amount: number) => Math.round(amount / 100) * 100
 
-export function findInsights({ expenses, budget, month, today, currency, rate, stay, format }: Input): Insight[] {
+export function findInsights({ expenses, budget, month, today, currency, rate, stay, reserved, format }: Input): Insight[] {
   const isCurrent = month === monthOf(today)
   const end = isCurrent ? today : lastDay(month)
   const elapsed = countDays(firstDay(month), end)
@@ -118,7 +120,7 @@ export function findInsights({ expenses, budget, month, today, currency, rate, s
 
   // 5. Le mois entier reste sous le budget.
   const total = sumAmounts(budget)
-  const { projection } = monthOutlook({ expenses, budget: total, today, currency, stay })
+  const { projection } = monthOutlook({ expenses, budget: total, today, currency, stay, reserved })
   if (isCurrent && total > 0 && projection !== null && projection <= total) {
     insights.push({
       id: 'on-track',

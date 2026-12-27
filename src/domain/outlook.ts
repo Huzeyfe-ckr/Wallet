@@ -26,9 +26,11 @@ interface Input {
   today: ISODate
   currency: Currency
   stay?: Stay | null
+  /** Dépenses fixes encore à payer ce mois-ci. */
+  reserved?: number
 }
 
-export function monthOutlook({ expenses, budget, today, currency, stay }: Input): MonthOutlook {
+export function monthOutlook({ expenses, budget, today, currency, stay, reserved = 0 }: Input): MonthOutlook {
   const month = monthOf(today)
   let from = firstDay(month)
   let to = lastDay(month)
@@ -53,7 +55,7 @@ export function monthOutlook({ expenses, budget, today, currency, stay }: Input)
 
   const daysLeft = countDays(today, to)
   const elapsed = countDays(from, today)
-  const allowance = Math.floor((budget - (spent - spentToday)) / daysLeft)
+  const allowance = Math.floor((budget - reserved - (spent - spentToday)) / daysLeft)
 
   return {
     spent,
@@ -64,6 +66,6 @@ export function monthOutlook({ expenses, budget, today, currency, stay }: Input)
     projection:
       elapsed < MIN_DAYS_FOR_PROJECTION
         ? null
-        : Math.round(fixed + (current / elapsed) * countDays(from, to)),
+        : Math.round(fixed + reserved + (current / elapsed) * countDays(from, to)),
   }
 }
