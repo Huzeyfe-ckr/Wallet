@@ -33,7 +33,7 @@ export function DashboardPage() {
   // Seules les catégories à surveiller remontent sur l'accueil.
   const watched: Amounts = {}
   for (const [id, amount] of Object.entries(spent) as [CategoryId, number][]) {
-    if (budget[id] && budgetLevel(amount, budget[id]) !== 'ok') watched[id] = amount
+    if (budget[id] && budgetLevel(id, amount, budget[id]) !== 'ok') watched[id] = amount
   }
   const watchedBudget = Object.fromEntries(Object.keys(watched).map((id) => [id, budget[id as CategoryId]!]))
 
@@ -64,17 +64,17 @@ export function DashboardPage() {
         </section>
       )}
 
+      {data.stay && <StayCard stay={data.stay} />}
+
       {sumAmounts(watched) > 0 && (
-        <section className="stack">
+        <section className="stack half">
           <h2>À surveiller</h2>
           <CategoryBudgets spent={watched} budget={watchedBudget} />
         </section>
       )}
 
-      {data.stay && <StayCard stay={data.stay} />}
-
       {recent.length > 0 && (
-        <section className="stack">
+        <section className="stack half">
           <div className="section-header">
             <h2>Dernières dépenses</h2>
             <a className="text-link" href="#/depenses">
