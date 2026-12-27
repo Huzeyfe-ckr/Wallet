@@ -1,0 +1,39 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { Expense } from '../domain/types'
+import { emptyData } from '../state/reducer'
+import { load, RESCUE_KEY, save, STORAGE_KEY } from './local'
+
+const expense: Expense = {
+  id: 'a',
+  date: '2027-01-04',
+  amount: 8550,
+  currency: 'TRY',
+  rate: 55,
+  category: 'courses',
+  note: 'Migros',
+}
+
+beforeEach(() => localStorage.clear())
+
+describe('stockage local', () => {
+  it('part de zéro sans données', () => {
+    expect(load()).toEqual({ data: emptyData, unreadable: false })
+  })
+
+  it('retrouve ce qui a été enregistré', () => {
+    const data = { ...emptyData, expenses: [expense] }
+    expect(save(data)).toBe(true)
+    expect(load()).toEqual({ data, unreadable: false })
+  })
+
+  it.each([
+    ['du texte cassé', '{oups'],
+    ['une version inconnue', JSON.stringify({ version: 99, expenses: [] })],
+    ['une date impossible', JSON.stringify({ version: 1, expenses: [{ ...expense, date: '2027-02-31' }] })],
+    ['un montant négatif', JSON.stringify({ version: 1, expenses: [{ ...expense, amount: -5 }] })],
+  ])('garde une copie de secours face à %s', (_, raw) => {
+    localStorage.setItem(STORAGE_KEY, raw)
+    expect(load().unreadable).toBe(true)
+    expect(localStorage.getItem(RESCUE_KEY)).toBe(raw)
+  })
+})
