@@ -481,3 +481,125 @@ button.list-row:hover strong {
 .notice p {
   flex: 1 1 240px;
 }
+
+/* Mois affiché */
+.month-picker {
+  display: inline-flex;
+  align-items: center;
+}
+
+.month-picker strong {
+  min-width: 9em;
+  text-align: center;
+}
+
+.month-picker strong::first-letter {
+  text-transform: uppercase;
+}
+
+/* Jauge : la couleur suit la gravité, le texte à côté dit la même chose. */
+.meter {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--meter) 20%, var(--surface));
+  --meter: var(--series-1);
+}
+
+.meter[data-level='proche'] {
+  --meter: var(--warning);
+}
+
+.meter[data-level='atteint'] {
+  --meter: var(--critical);
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--meter);
+}
+
+.budget-row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 12px 0;
+}
+
+.budget-row .list-icon {
+  grid-row: span 3;
+  align-self: start;
+}
+
+.budget-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.budget-line strong {
+  font-weight: 600;
+}
+
+.budget-line span {
+  font-variant-numeric: tabular-nums;
+}
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.level svg {
+  flex: none;
+}
+
+.level[data-level='atteint'] {
+  color: var(--critical);
+  font-weight: 600;
+}
+
+.level[data-level='proche'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Saisie du budget */
+.budget-input {
+  display: grid;
+  grid-template-columns: 40px 1fr 120px;
+  gap: 12px;
+  align-items: center;
+}
+
+.budget-input input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--axis);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: right;
+}
+
+.total-line {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--critical) !important;
+}

@@ -1,9 +1,16 @@
+import type { ComponentType } from 'react'
 import { Shell } from './components/Shell'
+import { BudgetPage } from './pages/BudgetPage'
 import { ExpensesPage } from './pages/ExpensesPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { AppProvider } from './state/AppState'
 import { UIProvider } from './state/UIState'
 import { useRoute } from './state/useRoute'
+
+const PAGES: Record<string, ComponentType> = {
+  depenses: ExpensesPage,
+  reglages: SettingsPage,
+}
 
 export function App() {
   return (
@@ -17,5 +24,10 @@ export function App() {
 
 function Main() {
   const route = useRoute()
-  return <Shell route={route}>{route === 'reglages' ? <SettingsPage /> : <ExpensesPage />}</Shell>
+  const Page = PAGES[route] ?? BudgetPage
+  return (
+    <Shell route={route}>
+      <Page />
+    </Shell>
+  )
 }
