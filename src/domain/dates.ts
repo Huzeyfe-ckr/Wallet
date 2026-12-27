@@ -1,0 +1,23 @@
+import type { ISODate } from './types'
+
+const pad = (value: number) => String(value).padStart(2, '0')
+
+/** Date du jour dans le fuseau de l'appareil. */
+export function todayISO(now = new Date()): ISODate {
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
+// Les calculs passent par UTC : pas de décalage au changement d'heure.
+const toUTC = (date: ISODate) => new Date(`${date}T00:00:00Z`)
+
+const dayFormat = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+})
+
+/** « lundi 4 janvier » */
+export function formatDay(date: ISODate): string {
+  return dayFormat.format(toUTC(date))
+}

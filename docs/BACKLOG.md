@@ -11,7 +11,7 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 
 | US | En tant que stagiaire, je veux… | Afin de… | Points | Statut |
 |---|---|---|---|---|
-| US-01 | ajouter une dépense (montant, catégorie, date, note) | garder une trace en quelques secondes | 3 | À faire |
+| US-01 | ajouter une dépense (montant, catégorie, date, note) | garder une trace en quelques secondes | 3 | Fait |
 | US-02 | saisir en TRY ou en EUR | noter le prix tel que je l'ai payé | 3 | À faire |
 | US-03 | retrouver, filtrer, modifier et supprimer mes dépenses | corriger mes erreurs | 5 | À faire |
 | US-04 | garder mes données sur mon appareil | ne rien perdre et ne rien envoyer à un serveur | 3 | À faire |
