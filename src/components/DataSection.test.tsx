@@ -12,13 +12,6 @@ const mine = createDemo('2027-03-15')
 const file = (content: string) => new File([content], 'sauvegarde.json', { type: 'application/json' })
 
 beforeEach(() => {
-  // jsdom n'implémente pas l'ouverture des fenêtres modales.
-  HTMLDialogElement.prototype.showModal = function () {
-    this.setAttribute('open', '')
-  }
-  HTMLDialogElement.prototype.close = function () {
-    this.removeAttribute('open')
-  }
   localStorage.clear()
   save(mine)
   render(

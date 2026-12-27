@@ -1,7 +1,7 @@
 import { CATEGORIES, getCategory } from './categories'
 import { monthOf } from './dates'
 import { convert, valueIn } from './money'
-import type { Budget, CategoryId, Currency, Expense, MonthKey } from './types'
+import type { Budget, CategoryId, Currency, Expense, MonthKey, Rates } from './types'
 
 export type Amounts = Partial<Record<CategoryId, number>>
 
@@ -32,9 +32,9 @@ export function suggestBudget(total: number): Amounts {
 }
 
 /** Budget converti dans une devise, au taux du jour. */
-export function budgetIn(budget: Budget, currency: Currency, rate: number): Amounts {
+export function budgetIn(budget: Budget, currency: Currency, rates: Rates): Amounts {
   return Object.fromEntries(
-    Object.entries(budget.amounts).map(([id, amount]) => [id, convert(amount, budget.currency, currency, rate)]),
+    Object.entries(budget.amounts).map(([id, amount]) => [id, convert(amount, budget.currency, currency, rates)]),
   )
 }
 

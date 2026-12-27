@@ -13,7 +13,7 @@ interface Props {
 }
 
 export function TodayCard({ outlook, budget, reserved }: Props) {
-  const { data, today } = useApp()
+  const { rates, today } = useApp()
   const money = useMoney()
   const month = formatMonth(monthOf(today)).split(' ')[0]
   const other = money.currency === 'EUR' ? 'TRY' : 'EUR'
@@ -32,7 +32,7 @@ export function TodayCard({ outlook, budget, reserved }: Props) {
         </h1>
         <p className="hero">{money.format(Math.abs(over ? left : leftToday), true)}</p>
         <p className="muted">
-          soit {formatMoney(convert(Math.abs(over ? left : leftToday), money.currency, other, data.settings.rate), other, true)}
+          soit {formatMoney(convert(Math.abs(over ? left : leftToday), money.currency, other, rates), other, true)}
           {', '}
           {outlook.daysLeft === 1
             ? `dernier jour de ${month}`

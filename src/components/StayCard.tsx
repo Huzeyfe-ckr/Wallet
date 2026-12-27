@@ -7,12 +7,12 @@ import { useMoney } from '../state/useMoney'
 
 /** Le séjour entier : solde, temps restant, rythme à tenir. */
 export function StayCard({ stay }: { stay: Stay }) {
-  const { data, today } = useApp()
+  const { data, rates, today } = useApp()
   const money = useMoney()
-  const { expenses, incomes, settings } = data
+  const { expenses, incomes } = data
   const outlook = useMemo(
-    () => stayOutlook({ expenses, incomes, stay, today, currency: money.currency, rate: settings.rate }),
-    [expenses, incomes, stay, today, money.currency, settings.rate],
+    () => stayOutlook({ expenses, incomes, stay, today, currency: money.currency, rates }),
+    [expenses, incomes, stay, today, money.currency, rates],
   )
   const elapsed = outlook.totalDays - outlook.daysLeft
 

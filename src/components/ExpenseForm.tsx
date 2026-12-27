@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { todayISO } from '../domain/dates'
 import { formatInput, parseAmount } from '../domain/money'
-import type { CategoryId, Currency, Expense } from '../domain/types'
+import type { CategoryId, Currency, Expense, Rates } from '../domain/types'
 import { AmountField } from './AmountField'
 import { CategoryPicker } from './CategoryPicker'
 
@@ -14,18 +14,18 @@ interface Errors {
 }
 
 interface Props {
-  /** Taux du jour, figé dans la dépense à l'enregistrement. */
-  rate: number
-  /** Dépense à modifier ; elle garde son taux d'origine. */
+  /** Taux du jour, figés dans la dépense à l'enregistrement. */
+  rates: Rates
+  /** Dépense à modifier ; elle garde ses taux d'origine. */
   initial?: Expense
   onSubmit: (draft: ExpenseDraft) => void
   onCancel?: () => void
   onDelete?: () => void
 }
 
-export function ExpenseForm({ rate: currentRate, initial, onSubmit, onCancel, onDelete }: Props) {
+export function ExpenseForm({ rates: today, initial, onSubmit, onCancel, onDelete }: Props) {
   const id = useId()
-  const rate = initial?.rate ?? currentRate
+  const rates = initial ? { ...today, ...initial.rates } : today
   const [amount, setAmount] = useState(initial ? formatInput(initial.amount) : '')
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? 'TRY')
   const [category, setCategory] = useState<CategoryId | null>(initial?.category ?? null)
@@ -42,7 +42,7 @@ export function ExpenseForm({ rate: currentRate, initial, onSubmit, onCancel, on
     if (!date) found.date = 'Choisis une date.'
     setErrors(found)
     if (parsed === null || !category || !date) return
-    onSubmit({ amount: parsed, currency, rate, category, date, note: note.trim() })
+    onSubmit({ amount: parsed, currency, rates, category, date, note: note.trim() })
   }
 
   return (
@@ -50,7 +50,7 @@ export function ExpenseForm({ rate: currentRate, initial, onSubmit, onCancel, on
       <AmountField
         value={amount}
         currency={currency}
-        rate={rate}
+        rates={rates}
         error={Boolean(errors.amount)}
         onChange={setAmount}
         onCurrencyChange={setCurrency}

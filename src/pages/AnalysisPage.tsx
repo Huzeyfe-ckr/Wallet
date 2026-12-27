@@ -11,12 +11,11 @@ import { useMoney } from '../state/useMoney'
 import { useUI } from '../state/UIState'
 
 export function AnalysisPage() {
-  const { data, today } = useApp()
+  const { data, rates, today } = useApp()
   const { openExpense } = useUI()
   const [month, setMonth] = useState(monthOf(today))
   const { currency } = useMoney()
-  const { rate } = data.settings
-  const budget = useMemo(() => budgetIn(data.budget, currency, rate), [data.budget, currency, rate])
+  const budget = useMemo(() => budgetIn(data.budget, currency, rates), [data.budget, currency, rates])
   const hasExpenses = data.expenses.some(({ date }) => monthOf(date) === month)
 
   return (

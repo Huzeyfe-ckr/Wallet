@@ -1,15 +1,18 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from 'react'
 import { todayISO } from '../domain/dates'
 import { toReference } from '../domain/expenses'
-import type { Expense, ISODate } from '../domain/types'
+import type { Expense, ISODate, Rates } from '../domain/types'
 import { decode, load, save, STORAGE_KEY } from '../storage/local'
-import { reducer, type Action, type AppData } from './reducer'
+import { fetchRates } from '../storage/rates'
+import { currentRates, reducer, type Action, type AppData } from './reducer'
 
 interface AppState {
   data: AppData
   dispatch: Dispatch<Action>
   /** Dépenses dans la devise du budget : à utiliser pour tout total ou graphique. */
   aggregated: Expense[]
+  /** Taux du jour. */
+  rates: Rates
   /** Date du jour ; suit le passage de minuit quand l'app reste ouverte. */
   today: ISODate
   /** Des données existaient au démarrage mais n'ont pas pu être lues. */
@@ -48,6 +51,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'recurring/apply', today })
   }, [data.recurring, data.stay, today])
 
+  // Relit les taux une fois par jour. Sans réseau, les derniers connus restent en place.
+  const { ratesDate } = data.settings
+  useEffect(() => {
+    if (ratesDate === today) return
+    const update = () =>
+      fetchRates().then(
+        (rates) => dispatch({ type: 'rates/read', rates, today }),
+        () => {},
+      )
+    void update()
+    window.addEventListener('online', update)
+    return () => window.removeEventListener('online', update)
+  }, [ratesDate, today])
+
   // Deux onglets ouverts : le second suit le premier au lieu de l'écraser.
   useEffect(() => {
     function follow(event: StorageEvent) {
@@ -59,14 +76,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', follow)
   }, [])
 
+  const rates = useMemo(() => currentRates(data.settings), [data.settings])
   const aggregated = useMemo(
-    () => toReference(data.expenses, data.budget.currency, data.settings.rate),
-    [data.expenses, data.budget.currency, data.settings.rate],
+    () => toReference(data.expenses, data.budget.currency, rates),
+    [data.expenses, data.budget.currency, rates],
   )
 
   const value = useMemo(
-    () => ({ data, dispatch, aggregated, today, unreadable: loaded.unreadable, saveFailed }),
-    [data, aggregated, today, loaded, saveFailed],
+    () => ({ data, dispatch, aggregated, rates, today, unreadable: loaded.unreadable, saveFailed }),
+    [data, aggregated, rates, today, loaded, saveFailed],
   )
   return <Context value={value}>{children}</Context>
 }

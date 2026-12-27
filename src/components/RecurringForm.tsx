@@ -1,19 +1,19 @@
 import { useId, useState, type FormEvent } from 'react'
 import { todayISO } from '../domain/dates'
 import { formatInput, parseAmount } from '../domain/money'
-import type { CategoryId, Currency, Recurring } from '../domain/types'
+import type { CategoryId, Currency, Rates, Recurring } from '../domain/types'
 import { AmountField } from './AmountField'
 import { CategoryPicker } from './CategoryPicker'
 
 interface Props {
-  rate: number
+  rates: Rates
   initial?: Recurring
   onSubmit: (recurring: Omit<Recurring, 'id' | 'lastMonth'>) => void
   onCancel: () => void
   onDelete?: () => void
 }
 
-export function RecurringForm({ rate, initial, onSubmit, onCancel, onDelete }: Props) {
+export function RecurringForm({ rates, initial, onSubmit, onCancel, onDelete }: Props) {
   const id = useId()
   const [amount, setAmount] = useState(initial ? formatInput(initial.amount) : '')
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? 'TRY')
@@ -35,7 +35,7 @@ export function RecurringForm({ rate, initial, onSubmit, onCancel, onDelete }: P
       <AmountField
         value={amount}
         currency={currency}
-        rate={rate}
+        rates={rates}
         error={submitted && parsed === null}
         onChange={setAmount}
         onCurrencyChange={setCurrency}

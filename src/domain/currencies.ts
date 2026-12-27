@@ -1,0 +1,52 @@
+import type { Currency, Rates } from './types'
+
+/**
+ * Taux relevés sur frankfurter.dev le 27/12/2026. Ils servent au premier
+ * lancement sans réseau, et donnent la liste des devises que l'app connaît.
+ */
+export const DEFAULT_RATES: Rates = {
+  AED: 3.9279, AFN: 71.861, ALL: 89.49, AMD: 381.97, ANG: 1.9145, AOA: 983.01, ARS: 1742.26, AUD: 1.6425,
+  AWG: 1.9157, AZN: 1.8183, BAM: 1.9562, BBD: 2.1391, BDT: 133.73, BHD: 0.40214, BIF: 3227.2, BMD: 1.0695,
+  BND: 1.3898, BOB: 12.4898, BRL: 6.0461, BSD: 1.0793, BTN: 99.25, BWP: 15.2101, BYN: 3.2179, BZD: 2.1391,
+  CAD: 1.5353, CDF: 2441.99, CHF: 0.92458, CLP: 1085.58, CNY: 7.1514, COP: 3636.86, CRC: 476.49,
+  CUP: 25.669, CVE: 110.28, CZK: 24.475, DJF: 189.86, DKK: 7.4789, DOP: 65.63, DZD: 150.07, EGP: 57.634,
+  ERN: 16.2508, ETB: 172.86, FJD: 2.4815, FKP: 0.83693, GBP: 0.83646, GEL: 2.7643, GHS: 12.745,
+  GIP: 0.84676, GMD: 78.844, GNF: 9597, GTQ: 8.188, GYD: 225.81, HKD: 8.3896, HNL: 28.718, HTG: 140.24,
+  HUF: 366.25, IDR: 19707, ILS: 3.5345, INR: 99.25, IQD: 1619.3, IRR: 2175819, ISK: 135.87, JMD: 168.83,
+  JOD: 0.7583, JPY: 173.23, KES: 138.99, KGS: 93.56, KHR: 4363.93, KMF: 492.49, KPW: 139.05, KRW: 1429.39,
+  KWD: 0.33283, KYD: 0.89542, KZT: 490.08, LAK: 23996, LBP: 95970, LKR: 356.34, LRD: 172.37, LSL: 18.9908,
+  LYD: 6.9911, MAD: 11.0322, MDL: 20.079, MGA: 4946.93, MKD: 61.65, MMK: 2245.92, MNT: 3875.92, MOP: 8.6412,
+  MRU: 43.738, MUR: 50.783, MVR: 16.5124, MWK: 1855.16, MXN: 21.309, MYR: 4.4492, MZN: 68.122, NAD: 19.0058,
+  NGN: 1500.39, NIO: 39.171, NOK: 10.6428, NPR: 158.98, NZD: 1.9851, OMR: 0.41124, PAB: 1.0695, PEN: 3.7327,
+  PGK: 4.8452, PHP: 68.6, PKR: 296.07, PLN: 4.4287, PYG: 6617, QAR: 3.8931, RON: 5.3506, RSD: 117.81,
+  RUB: 87.82, RWF: 1582.84, SAR: 4.0107, SBD: 8.7615, SCR: 15.5266, SDG: 641.96, SEK: 11.2365, SGD: 1.3898,
+  SHP: 0.83693, SLE: 25.154, SOS: 610.34, SRD: 39.957, SSP: 6476, STN: 24.516, SVC: 9.3416, SYP: 130.57,
+  SZL: 18.9927, THB: 36.358, TJS: 9.8964, TMT: 3.7434, TND: 3.3221, TOP: 2.6359, TRY: 55.17, TTD: 7.2349,
+  TWD: 35.35, TZS: 2997.41, UAH: 48.068, UGX: 4634.38, USD: 1.0695, UYU: 44.23, UZS: 12916, VES: 1012.84,
+  VND: 27825, VUV: 130.99, WST: 3.0296, XAF: 656.07, XCD: 2.9196, XCG: 1.9275, XOF: 656.07, XPF: 119.42,
+  YER: 252.83, ZAR: 18.965, ZMW: 24.277,
+}
+export const DEFAULT_RATES_DATE = '2026-12-27'
+
+/** La monnaie du séjour et celle des revenus : toujours à portée d'un clic. */
+export const USUAL: readonly Currency[] = ['TRY', 'EUR']
+
+const COMMON: readonly Currency[] = ['EUR', 'TRY', 'USD', 'GBP', 'CHF', 'CAD', 'JPY', 'AED', 'MAD']
+
+const names = new Intl.DisplayNames('fr', { type: 'currency' })
+
+export const currencyName = (currency: Currency): string => names.of(currency) ?? currency
+
+export const isCurrency = (value: unknown): value is Currency =>
+  value === 'EUR' || (typeof value === 'string' && Object.hasOwn(DEFAULT_RATES, value))
+
+/** Toutes les devises, les plus courantes à part, triées par nom. */
+export const CURRENCY_GROUPS: readonly { label: string; currencies: readonly Currency[] }[] = [
+  { label: 'Courantes', currencies: COMMON },
+  {
+    label: 'Toutes les autres',
+    currencies: Object.keys(DEFAULT_RATES)
+      .filter((currency) => !COMMON.includes(currency))
+      .sort((a, b) => currencyName(a).localeCompare(currencyName(b), 'fr')),
+  },
+]

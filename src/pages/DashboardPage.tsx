@@ -17,13 +17,13 @@ import { useReserved } from '../state/useReserved'
 const RECENT = 5
 
 export function DashboardPage() {
-  const { data, dispatch, aggregated, today } = useApp()
+  const { data, dispatch, aggregated, rates, today } = useApp()
   const { currency } = useMoney()
-  const { expenses, settings } = data
+  const { expenses } = data
   // L'exemple remplace tout : on ne le propose que s'il n'y a rien à perdre.
   const isEmpty = expenses.length === 0 && data.incomes.length === 0 && !data.stay
 
-  const budget = useMemo(() => budgetIn(data.budget, currency, settings.rate), [data.budget, currency, settings.rate])
+  const budget = useMemo(() => budgetIn(data.budget, currency, rates), [data.budget, currency, rates])
   const total = sumAmounts(budget)
   const reserved = useReserved()
   const outlook = useMemo(
@@ -61,7 +61,7 @@ export function DashboardPage() {
               <button
                 type="button"
                 className="button"
-                onClick={() => dispatch({ type: 'data/replace', data: createDemo(today) })}
+                onClick={() => dispatch({ type: 'data/replace', data: createDemo(today, data.settings) })}
               >
                 Essayer avec un exemple
               </button>

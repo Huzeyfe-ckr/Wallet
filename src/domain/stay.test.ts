@@ -8,7 +8,7 @@ const income = (date: string, amount: number): Income => ({
   date,
   amount,
   currency: 'EUR',
-  rate: 50,
+  rates: { TRY: 50 },
   label: 'Bourse',
 })
 const expense = (date: string, amount: number, rate = 50): Expense => ({
@@ -16,11 +16,11 @@ const expense = (date: string, amount: number, rate = 50): Expense => ({
   date,
   amount,
   currency: 'TRY',
-  rate,
+  rates: { TRY: rate },
   category: 'courses',
   note: '',
 })
-const base = { stay, currency: 'EUR' as const, rate: 60, expenses: [], incomes: [] }
+const base = { stay, currency: 'EUR' as const, rates: { TRY: 60 }, expenses: [], incomes: [] }
 
 describe('stayOutlook', () => {
   it('étale le solde et les rentrées à venir jusqu’au retour', () => {

@@ -7,7 +7,7 @@ const make = (id: string, date: string, extra: Partial<Expense> = {}): Expense =
   date,
   amount: 1000,
   currency: 'TRY',
-  rate: 55,
+  rates: { TRY: 55 },
   category: 'courses',
   note: '',
   ...extra,
