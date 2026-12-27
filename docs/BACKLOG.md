@@ -47,7 +47,7 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 
 | US | En tant que stagiaire, je veux… | Afin de… | Points | Statut |
 |---|---|---|---|---|
-| US-22 | une app qui s'appelle Wallet partout | avoir un nom compris par tout le monde | 2 | À faire |
+| US-22 | une app qui s'appelle Wallet partout | avoir un nom compris par tout le monde | 2 | Fait |
 | US-23 | saisir et afficher mes montants dans n'importe quelle devise | gérer un voyage ou un achat en dollars | 8 | À faire |
 | US-24 | convertir un montant d'une devise à une autre | comparer un prix sur le moment | 3 | À faire |
 | US-25 | créer mes propres catégories de dépenses | suivre ce qui compte pour moi | 5 | À faire |
