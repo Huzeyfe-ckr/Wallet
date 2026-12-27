@@ -117,7 +117,7 @@ h2 {
     margin-left: auto;
   }
 
-  .add-wide {
+  .topbar .add-wide {
     display: none;
   }
 
@@ -157,7 +157,7 @@ h2 {
     height: 52px;
     border: 0;
     border-radius: 16px;
-    background: var(--brand);
+    background: var(--primary);
     color: var(--on-brand);
     cursor: pointer;
   }

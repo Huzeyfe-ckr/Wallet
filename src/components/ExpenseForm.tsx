@@ -58,7 +58,7 @@ export function ExpenseForm({ rate: currentRate, initial, onSubmit, onCancel, on
             id={`${id}-amount`}
             inputMode="decimal"
             autoComplete="off"
-            autoFocus
+            data-autofocus
             placeholder="0,00"
             value={amount}
             onChange={(event) => setAmount(event.target.value)}

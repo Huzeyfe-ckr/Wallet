@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useApp } from '../state/AppState'
 import { useUI } from '../state/UIState'
 import { CurrencySwitch } from './CurrencySwitch'
+import { StorageNotice } from './StorageNotice'
 
 interface NavItem {
   route: string
@@ -59,7 +60,10 @@ export function Shell({ route, children }: Props) {
           </div>
         </div>
       </header>
-      <main className="page">{children}</main>
+      <main className="page">
+        <StorageNotice />
+        {children}
+      </main>
     </>
   )
 }
