@@ -1,3 +1,4 @@
+import { getCategory } from './categories'
 import { addDays, addMonths, countDays, firstDay, lastDay, monthOf } from './dates'
 import { valueIn } from './money'
 import type { Currency, Expense, ISODate, MonthKey } from './types'
@@ -39,4 +40,35 @@ export function cumulative(
     previousSum += previous[index] ?? 0
     return { day: index + 1, date, current: date <= today ? currentSum : null, previous: previousSum }
   })
+}
+
+export interface MonthTotal {
+  month: MonthKey
+  besoins: number
+  envies: number
+  total: number
+}
+
+/** Totaux des `count` derniers mois. Un mois sans dépense reste présent, à zéro. */
+export function monthlyTotals(
+  expenses: readonly Expense[],
+  lastMonth: MonthKey,
+  count: number,
+  currency: Currency,
+): MonthTotal[] {
+  const months = Array.from({ length: count }, (_, index) => addMonths(lastMonth, index - count + 1))
+  const totals = new Map(months.map((month) => [month, { month, besoins: 0, envies: 0, total: 0 }]))
+  for (const expense of expenses) {
+    const entry = totals.get(monthOf(expense.date))
+    if (!entry) continue
+    const value = valueIn(expense, currency)
+    entry[getCategory(expense.category).kind === 'besoin' ? 'besoins' : 'envies'] += value
+    entry.total += value
+  }
+  return [...totals.values()]
+}
+
+/** Dépenses courantes : sans le loyer ni les factures, qui écraseraient les autres jours. */
+export function withoutFixed(expenses: readonly Expense[]): Expense[] {
+  return expenses.filter(({ category }) => !getCategory(category).fixed)
 }

@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import { useEffect, type ComponentType } from 'react'
 import { Shell } from './components/Shell'
 import { AnalysisPage } from './pages/AnalysisPage'
 import { BudgetPage } from './pages/BudgetPage'
@@ -28,6 +28,7 @@ export function App() {
 
 function Main() {
   const route = useRoute()
+  useEffect(() => window.scrollTo(0, 0), [route])
   const Page = PAGES[route] ?? DashboardPage
   return (
     <Shell route={route}>
