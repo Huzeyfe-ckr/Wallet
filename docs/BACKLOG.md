@@ -40,7 +40,7 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 |---|---|---|---|---|
 | US-12 | programmer mes dépenses fixes (loyer, factures) | ne pas les ressaisir chaque mois | 5 | Fait |
 | US-13 | exporter en CSV et sauvegarder ou restaurer mes données | changer d'appareil, faire mes comptes | 3 | Fait |
-| US-14 | mettre à jour le taux de change en un clic | avoir des conversions justes | 2 | À faire |
+| US-14 | mettre à jour le taux de change en un clic | avoir des conversions justes | 2 | Fait |
 | US-15 | installer l'app sur mon téléphone et l'ouvrir hors ligne | noter une dépense sans réseau | 3 | À faire |
 
 ## Plus tard
