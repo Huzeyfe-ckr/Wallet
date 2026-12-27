@@ -35,6 +35,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (data !== loaded.data) setSaveFailed(!save(data))
   }, [data, loaded])
 
+  // Ajoute les dépenses fixes arrivées à échéance, au lancement et à minuit passé.
+  useEffect(() => {
+    dispatch({ type: 'recurring/apply', today })
+  }, [data.recurring, data.stay, today])
+
   // Deux onglets ouverts : le second suit le premier au lieu de l'écraser.
   useEffect(() => {
     function follow(event: StorageEvent) {

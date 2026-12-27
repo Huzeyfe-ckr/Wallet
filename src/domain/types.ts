@@ -58,3 +58,16 @@ export interface Stay {
   start: ISODate
   end: ISODate
 }
+
+/** Dépense fixe, ajoutée une fois par mois à son échéance. */
+export interface Recurring {
+  id: string
+  note: string
+  amount: number
+  currency: Currency
+  category: CategoryId
+  /** Première échéance ; son jour sert pour tous les mois. */
+  start: ISODate
+  /** Dernier mois déjà ajouté aux dépenses. */
+  lastMonth: MonthKey | null
+}

@@ -1,7 +1,7 @@
 import type { AppData } from '../state/reducer'
 import { emptyData } from '../state/reducer'
 import { isCategoryId } from './categories'
-import type { Budget, Currency, Expense, Income, Settings, Stay } from './types'
+import type { Budget, Currency, Expense, Income, Recurring, Settings, Stay } from './types'
 
 /** Version du format enregistré. À augmenter si un champ change de sens. */
 export const SCHEMA_VERSION = 1
@@ -34,6 +34,23 @@ function parseIncome(value: unknown): Income | null {
   if (typeof id !== 'string' || !isDate(date) || !isAmount(amount)) return null
   if (!isCurrency(currency) || !isRate(rate)) return null
   return { id, date, amount, currency, rate, label: typeof label === 'string' ? label : '' }
+}
+
+function parseRecurring(value: unknown): Recurring | null {
+  if (!isObject(value)) return null
+  const { id, note, amount, currency, category, start, lastMonth } = value
+  if (typeof id !== 'string' || !isAmount(amount) || !isCurrency(currency)) return null
+  if (!isCategoryId(category) || !isDate(start)) return null
+  if (lastMonth !== null && !isDate(`${lastMonth}-01`)) return null
+  return {
+    id,
+    note: typeof note === 'string' ? note : '',
+    amount,
+    currency,
+    category,
+    start,
+    lastMonth: lastMonth as string | null,
+  }
 }
 
 /** Des dates absentes ou incohérentes se ressaisissent : pas de quoi bloquer l'app. */
@@ -73,13 +90,15 @@ export function parseAppData(value: unknown): AppData | null {
   if (!isObject(value) || value.version !== SCHEMA_VERSION) return null
   const expenses = parseList(value.expenses, parseExpense)
   const incomes = parseList(value.incomes, parseIncome)
+  const recurring = parseList(value.recurring, parseRecurring)
   const budget = parseBudget(value.budget)
-  if (!expenses || !incomes || !budget) return null
+  if (!expenses || !incomes || !recurring || !budget) return null
   return {
     ...(value.demo === true && { demo: true }),
     expenses,
     budget,
     incomes,
+    recurring,
     stay: parseStay(value.stay),
     settings: parseSettings(value.settings),
   }

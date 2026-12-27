@@ -1,16 +1,15 @@
 import { useId, useState, type FormEvent } from 'react'
-import { CATEGORIES } from '../domain/categories'
 import { todayISO } from '../domain/dates'
 import { formatInput, parseAmount } from '../domain/money'
 import type { CategoryId, Currency, Expense } from '../domain/types'
 import { AmountField } from './AmountField'
-import { CategoryIcon } from './CategoryIcon'
+import { CategoryPicker } from './CategoryPicker'
 
 export type ExpenseDraft = Omit<Expense, 'id'>
 
 interface Errors {
   amount?: boolean
-  category?: string
+  category?: boolean
   date?: string
 }
 
@@ -39,7 +38,7 @@ export function ExpenseForm({ rate: currentRate, initial, onSubmit, onCancel, on
     const parsed = parseAmount(amount)
     const found: Errors = {}
     if (parsed === null) found.amount = true
-    if (!category) found.category = 'Choisis une catégorie.'
+    if (!category) found.category = true
     if (!date) found.date = 'Choisis une date.'
     setErrors(found)
     if (parsed === null || !category || !date) return
@@ -57,29 +56,7 @@ export function ExpenseForm({ rate: currentRate, initial, onSubmit, onCancel, on
         onCurrencyChange={setCurrency}
       />
 
-      <fieldset className="field">
-        <legend>Catégorie</legend>
-        <div className="category-grid">
-          {CATEGORIES.map((item) => (
-            <label key={item.id} className="category-choice" title={item.hint}>
-              <input
-                type="radio"
-                name={`${id}-category`}
-                value={item.id}
-                checked={category === item.id}
-                onChange={() => setCategory(item.id)}
-              />
-              <CategoryIcon id={item.id} />
-              <span>{item.label}</span>
-            </label>
-          ))}
-        </div>
-        {errors.category && (
-          <p className="error" role="alert">
-            {errors.category}
-          </p>
-        )}
-      </fieldset>
+      <CategoryPicker value={category} error={Boolean(errors.category)} onChange={setCategory} />
 
       <div className="field-row">
         <div className="field">

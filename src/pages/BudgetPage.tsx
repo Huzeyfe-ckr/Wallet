@@ -3,6 +3,7 @@ import { BudgetForm } from '../components/BudgetForm'
 import { CategoryBudgets } from '../components/CategoryBudgets'
 import { Dialog } from '../components/Dialog'
 import { MonthPicker } from '../components/MonthPicker'
+import { RecurringSection } from '../components/RecurringSection'
 import { StaySection } from '../components/StaySection'
 import { budgetIn, spentByCategory, sumAmounts } from '../domain/budget'
 import { monthOf } from '../domain/dates'
@@ -57,6 +58,7 @@ export function BudgetPage() {
           </div>
         )}
         <div className="stack-lg">
+          <RecurringSection />
           <StaySection />
         </div>
       </div>

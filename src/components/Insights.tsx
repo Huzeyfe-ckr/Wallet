@@ -5,12 +5,14 @@ import { formatMoney } from '../domain/money'
 import { findInsights } from '../domain/insights'
 import type { MonthKey } from '../domain/types'
 import { useApp } from '../state/AppState'
+import { useReserved } from '../state/useReserved'
 
 const ICONS = { alerte: TriangleAlert, info: Lightbulb, bien: CircleCheck }
 
 export function Insights({ month, budget }: { month: MonthKey; budget: Amounts }) {
   const { data, today } = useApp()
   const { expenses, stay, settings } = data
+  const reserved = useReserved()
   const insights = useMemo(
     () =>
       findInsights({
@@ -21,9 +23,10 @@ export function Insights({ month, budget }: { month: MonthKey; budget: Amounts }
         currency: settings.display,
         rate: settings.rate,
         stay,
+        reserved,
         format: (amount) => formatMoney(amount, settings.display, true),
       }),
-    [expenses, budget, month, today, settings.display, settings.rate, stay],
+    [expenses, budget, month, today, settings.display, settings.rate, stay, reserved],
   )
   if (insights.length === 0) return null
 

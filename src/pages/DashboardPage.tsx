@@ -12,6 +12,7 @@ import { monthOutlook } from '../domain/outlook'
 import type { CategoryId } from '../domain/types'
 import { useApp } from '../state/AppState'
 import { useMoney } from '../state/useMoney'
+import { useReserved } from '../state/useReserved'
 
 const RECENT = 5
 
@@ -24,7 +25,11 @@ export function DashboardPage() {
 
   const budget = useMemo(() => budgetIn(data.budget, currency, settings.rate), [data.budget, currency, settings.rate])
   const total = sumAmounts(budget)
-  const outlook = useMemo(() => monthOutlook(expenses, total, today, currency, data.stay), [expenses, total, today, currency, data.stay])
+  const reserved = useReserved()
+  const outlook = useMemo(
+    () => monthOutlook({ expenses, budget: total, today, currency, stay: data.stay, reserved }),
+    [expenses, total, today, currency, data.stay, reserved],
+  )
   const spent = useMemo(() => spentByCategory(expenses, monthOf(today), currency), [expenses, today, currency])
   const recent = useMemo(
     () => groupByDay(expenses).flatMap((day) => day.expenses).slice(0, RECENT),
@@ -41,7 +46,7 @@ export function DashboardPage() {
   return (
     <div className="dashboard">
       {total > 0 ? (
-        <TodayCard outlook={outlook} budget={total} />
+        <TodayCard outlook={outlook} budget={total} reserved={reserved} />
       ) : (
         <section className="card empty-card">
           <h1>Commence par ton budget</h1>

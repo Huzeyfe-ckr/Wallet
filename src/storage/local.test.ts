@@ -26,6 +26,17 @@ describe('stockage local', () => {
       expenses: [expense],
       budget: { currency: 'EUR' as const, amounts: { courses: 15000 } },
       incomes: [{ id: 'b', date: '2027-01-02', amount: 60000, currency: 'EUR' as const, rate: 55, label: 'Bourse' }],
+      recurring: [
+        {
+          id: 'c',
+          note: 'Loyer',
+          amount: 1950000,
+          currency: 'TRY' as const,
+          category: 'logement' as const,
+          start: '2027-01-01',
+          lastMonth: '2027-01',
+        },
+      ],
       stay: { start: '2027-01-01', end: '2027-06-30' },
     }
     expect(save(data)).toBe(true)
