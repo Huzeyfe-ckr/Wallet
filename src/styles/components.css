@@ -665,3 +665,8 @@ input[aria-invalid='true'] {
   font-size: 1.0625rem;
   letter-spacing: 0;
 }
+
+.tiles.flat {
+  padding-top: 4px;
+  border-top: 0;
+}

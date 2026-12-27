@@ -206,3 +206,20 @@ h2 {
     order: 1;
   }
 }
+
+.columns {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.columns > * {
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}

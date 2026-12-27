@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { CategoryBudgets } from '../components/CategoryBudgets'
 import { ExpenseRow } from '../components/ExpenseRow'
+import { StayCard } from '../components/StayCard'
 import { TodayCard } from '../components/TodayCard'
 import { budgetIn, budgetLevel, spentByCategory, sumAmounts, type Amounts } from '../domain/budget'
 import { formatDay, monthOf } from '../domain/dates'
@@ -19,7 +20,7 @@ export function DashboardPage() {
 
   const budget = useMemo(() => budgetIn(data.budget, currency, settings.rate), [data.budget, currency, settings.rate])
   const total = sumAmounts(budget)
-  const outlook = useMemo(() => monthOutlook(expenses, total, today, currency), [expenses, total, today, currency])
+  const outlook = useMemo(() => monthOutlook(expenses, total, today, currency, data.stay), [expenses, total, today, currency, data.stay])
   const spent = useMemo(() => spentByCategory(expenses, monthOf(today), currency), [expenses, today, currency])
   const recent = useMemo(
     () => groupByDay(expenses).flatMap((day) => day.expenses).slice(0, RECENT),
@@ -55,6 +56,8 @@ export function DashboardPage() {
           <CategoryBudgets spent={watched} budget={watchedBudget} />
         </section>
       )}
+
+      {data.stay && <StayCard stay={data.stay} />}
 
       {recent.length > 0 && (
         <section className="stack">
