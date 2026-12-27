@@ -31,7 +31,7 @@ export const DEFAULT_RATES_DATE = '2026-12-27'
 /** La monnaie du séjour et celle des revenus : toujours à portée d'un clic. */
 export const USUAL: readonly Currency[] = ['TRY', 'EUR']
 
-const COMMON: readonly Currency[] = ['EUR', 'TRY', 'USD', 'GBP', 'CHF', 'CAD', 'JPY', 'AED', 'MAD']
+export const COMMON: readonly Currency[] = ['EUR', 'TRY', 'USD', 'GBP', 'CHF', 'CAD', 'JPY', 'AED', 'MAD']
 
 const names = new Intl.DisplayNames('fr', { type: 'currency' })
 

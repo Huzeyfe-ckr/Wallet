@@ -7,6 +7,9 @@ import { CategoryPicker } from './CategoryPicker'
 
 export type ExpenseDraft = Omit<Expense, 'id'>
 
+/** Montant déjà connu, par exemple depuis le convertisseur. */
+export type Prefill = Pick<Expense, 'amount' | 'currency'>
+
 interface Errors {
   amount?: boolean
   category?: boolean
@@ -18,16 +21,18 @@ interface Props {
   rates: Rates
   /** Dépense à modifier ; elle garde ses taux d'origine. */
   initial?: Expense
+  prefill?: Prefill
   onSubmit: (draft: ExpenseDraft) => void
   onCancel?: () => void
   onDelete?: () => void
 }
 
-export function ExpenseForm({ rates: today, initial, onSubmit, onCancel, onDelete }: Props) {
+export function ExpenseForm({ rates: today, initial, prefill, onSubmit, onCancel, onDelete }: Props) {
   const id = useId()
+  const known = initial ?? prefill
   const rates = initial ? { ...today, ...initial.rates } : today
-  const [amount, setAmount] = useState(initial ? formatInput(initial.amount) : '')
-  const [currency, setCurrency] = useState<Currency>(initial?.currency ?? 'TRY')
+  const [amount, setAmount] = useState(known ? formatInput(known.amount) : '')
+  const [currency, setCurrency] = useState<Currency>(known?.currency ?? 'TRY')
   const [category, setCategory] = useState<CategoryId | null>(initial?.category ?? null)
   const [date, setDate] = useState(initial?.date ?? todayISO())
   const [note, setNote] = useState(initial?.note ?? '')
