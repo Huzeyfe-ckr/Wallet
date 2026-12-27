@@ -1,4 +1,4 @@
-import { ChartNoAxesGantt, List, Plus, Settings, type LucideIcon } from 'lucide-react'
+import { ChartNoAxesGantt, House, List, Plus, Settings, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useApp } from '../state/AppState'
 import { useUI } from '../state/UIState'
@@ -12,7 +12,8 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { route: '', label: 'Budget', icon: ChartNoAxesGantt },
+  { route: '', label: 'Accueil', icon: House },
+  { route: 'budget', label: 'Budget', icon: ChartNoAxesGantt },
   { route: 'depenses', label: 'Dépenses', icon: List },
 ]
 

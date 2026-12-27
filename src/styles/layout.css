@@ -174,3 +174,35 @@ h2 {
   justify-content: space-between;
   gap: 8px 16px;
 }
+
+/* Tableau de bord */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.dashboard > * {
+  grid-column: span 6;
+  min-width: 0;
+}
+
+.dashboard > .half {
+  grid-column: span 3;
+}
+
+@media (max-width: 760px) {
+  .dashboard > .half {
+    grid-column: span 6;
+  }
+
+  /* Le bouton d'ajout se place au milieu de la barre. */
+  .nav a:nth-of-type(n + 3) {
+    order: 2;
+  }
+
+  .nav-add {
+    order: 1;
+  }
+}
