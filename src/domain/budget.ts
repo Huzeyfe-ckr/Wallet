@@ -1,4 +1,4 @@
-import { CATEGORIES } from './categories'
+import { CATEGORIES, getCategory } from './categories'
 import { monthOf } from './dates'
 import { convert, valueIn } from './money'
 import type { Budget, CategoryId, Currency, Expense, MonthKey } from './types'
@@ -49,8 +49,13 @@ export function spentByCategory(expenses: readonly Expense[], month: MonthKey, c
 
 export type BudgetLevel = 'ok' | 'proche' | 'atteint'
 
-/** Signal à 80 % puis à 100 % du budget. */
-export function budgetLevel(spent: number, budget: number): BudgetLevel {
-  if (spent >= budget && spent > 0) return 'atteint'
-  return spent >= budget * 0.8 && spent > 0 ? 'proche' : 'ok'
+/**
+ * Signal à 80 % puis à 100 % du budget. Un loyer payé en une fois remplit son
+ * budget par nature : il n'alerte que s'il le dépasse.
+ */
+export function budgetLevel(id: CategoryId, spent: number, budget: number): BudgetLevel {
+  if (spent === 0) return 'ok'
+  if (getCategory(id).fixed) return spent > budget ? 'atteint' : 'ok'
+  if (spent >= budget) return 'atteint'
+  return spent >= budget * 0.8 ? 'proche' : 'ok'
 }

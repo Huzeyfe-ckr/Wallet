@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useApp } from '../state/AppState'
 import { useUI } from '../state/UIState'
 import { CurrencySwitch } from './CurrencySwitch'
+import { DemoBanner } from './DemoBanner'
 import { StorageNotice } from './StorageNotice'
 
 interface NavItem {
@@ -66,6 +67,7 @@ export function Shell({ route, children }: Props) {
       </header>
       <main className="page">
         <StorageNotice />
+        <DemoBanner />
         {children}
       </main>
     </>

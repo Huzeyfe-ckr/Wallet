@@ -75,7 +75,14 @@ export function parseAppData(value: unknown): AppData | null {
   const incomes = parseList(value.incomes, parseIncome)
   const budget = parseBudget(value.budget)
   if (!expenses || !incomes || !budget) return null
-  return { expenses, budget, incomes, stay: parseStay(value.stay), settings: parseSettings(value.settings) }
+  return {
+    ...(value.demo === true && { demo: true }),
+    expenses,
+    budget,
+    incomes,
+    stay: parseStay(value.stay),
+    settings: parseSettings(value.settings),
+  }
 }
 
 export function serialize(data: AppData): string {

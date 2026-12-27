@@ -5,6 +5,7 @@ import { StayCard } from '../components/StayCard'
 import { TodayCard } from '../components/TodayCard'
 import { budgetIn, budgetLevel, spentByCategory, sumAmounts, type Amounts } from '../domain/budget'
 import { formatDay, monthOf } from '../domain/dates'
+import { createDemo } from '../domain/demo'
 import { groupByDay } from '../domain/expenses'
 import { monthOutlook } from '../domain/outlook'
 import type { CategoryId } from '../domain/types'
@@ -14,9 +15,11 @@ import { useMoney } from '../state/useMoney'
 const RECENT = 5
 
 export function DashboardPage() {
-  const { data, today } = useApp()
+  const { data, dispatch, today } = useApp()
   const { currency } = useMoney()
   const { expenses, settings } = data
+  // L'exemple remplace tout : on ne le propose que s'il n'y a rien à perdre.
+  const isEmpty = expenses.length === 0 && data.incomes.length === 0 && !data.stay
 
   const budget = useMemo(() => budgetIn(data.budget, currency, settings.rate), [data.budget, currency, settings.rate])
   const total = sumAmounts(budget)
@@ -30,7 +33,7 @@ export function DashboardPage() {
   // Seules les catégories à surveiller remontent sur l'accueil.
   const watched: Amounts = {}
   for (const [id, amount] of Object.entries(spent) as [CategoryId, number][]) {
-    if (budget[id] && budgetLevel(amount, budget[id]) !== 'ok') watched[id] = amount
+    if (budget[id] && budgetLevel(id, amount, budget[id]) !== 'ok') watched[id] = amount
   }
   const watchedBudget = Object.fromEntries(Object.keys(watched).map((id) => [id, budget[id as CategoryId]!]))
 
@@ -44,23 +47,34 @@ export function DashboardPage() {
           <p className="muted">
             Une fois ton budget fixé, tu verras ici combien tu peux dépenser chaque jour jusqu’à la fin du mois.
           </p>
-          <a className="button primary" href="#/budget">
-            Créer mon budget
-          </a>
-        </section>
-      )}
-
-      {sumAmounts(watched) > 0 && (
-        <section className="stack">
-          <h2>À surveiller</h2>
-          <CategoryBudgets spent={watched} budget={watchedBudget} />
+          <div className="button-row">
+            <a className="button primary" href="#/budget">
+              Créer mon budget
+            </a>
+            {isEmpty && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => dispatch({ type: 'data/replace', data: createDemo(today) })}
+              >
+                Essayer avec un exemple
+              </button>
+            )}
+          </div>
         </section>
       )}
 
       {data.stay && <StayCard stay={data.stay} />}
 
+      {sumAmounts(watched) > 0 && (
+        <section className="stack half">
+          <h2>À surveiller</h2>
+          <CategoryBudgets spent={watched} budget={watchedBudget} />
+        </section>
+      )}
+
       {recent.length > 0 && (
-        <section className="stack">
+        <section className="stack half">
           <div className="section-header">
             <h2>Dernières dépenses</h2>
             <a className="text-link" href="#/depenses">
