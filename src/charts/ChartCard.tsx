@@ -11,14 +11,16 @@ interface Props {
   subtitle?: string
   /** Les mêmes chiffres en tableau, pour qui ne peut pas lire le graphique. */
   table: ChartTable
+  /** Occupe la moitié de la largeur sur grand écran. */
+  half?: boolean
   children: ReactNode
 }
 
-export function ChartCard({ title, subtitle, table, children }: Props) {
+export function ChartCard({ title, subtitle, table, half, children }: Props) {
   const [asTable, setAsTable] = useState(false)
 
   return (
-    <figure className="card chart-card">
+    <figure className={`card chart-card${half ? ' half' : ''}`}>
       <figcaption>
         <div>
           <h2>{title}</h2>
