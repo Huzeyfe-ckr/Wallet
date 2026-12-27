@@ -711,12 +711,39 @@ button.category-choice {
   text-align: right;
 }
 
+/* Reste visible pendant la saisie : on voit le total bouger, ou pas. */
+.budget-total {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 8px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
 .total-line {
   display: flex;
   justify-content: space-between;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
   font-weight: 600;
+}
+
+/* Deux lignes réservées : le message ne décale pas les boutons sous le doigt. */
+.spread-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.text-button {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .button:disabled {

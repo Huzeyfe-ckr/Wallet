@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { budgetIn, budgetLevel, spentByCategory, suggestBudget, sumAmounts } from './budget'
+import { budgetIn, budgetLevel, redistribute, spentByCategory, suggestBudget, sumAmounts } from './budget'
 import type { Expense } from './types'
 
 const make = (date: string, amount: number, category: Expense['category']): Expense => ({
@@ -19,6 +19,36 @@ describe('suggestBudget', () => {
 
   it('donne la plus grande part au logement', () => {
     expect(suggestBudget(80000).logement).toBe(28000)
+  })
+
+  it('laisse de côté les postes écartés et accepte une catégorie perso', () => {
+    const amounts = suggestBudget(100000, ['courses', 'loisirs', 'perso-1'])
+    expect(Object.keys(amounts)).toEqual(['courses', 'loisirs', 'perso-1'])
+    expect(sumAmounts(amounts)).toBe(100000)
+  })
+})
+
+describe('redistribute', () => {
+  const amounts = { logement: 35000, courses: 20000, loisirs: 10000, transport: 6000 }
+
+  it('partage au prorata, sans toucher au loyer ni au total', () => {
+    const next = redistribute(amounts, 'transport')!
+    expect(next).toEqual({ logement: 35000, courses: 24000, loisirs: 12000 })
+  })
+
+  it.each([8550, 100, 99, 12345])('ne perd pas un centime en partageant %i', (transport) => {
+    const before = { ...amounts, transport, achats: 3300, sante: 700 }
+    expect(sumAmounts(redistribute(before, 'transport')!)).toBe(sumAmounts(before))
+  })
+
+  it('partage aussi un loyer supprimé', () => {
+    // Parts exactes : 194,44 €, 97,22 € et 58,33 €. L'euro d'arrondi va à la première.
+    expect(redistribute(amounts, 'logement')).toEqual({ courses: 39500, loisirs: 19700, transport: 11800 })
+  })
+
+  it('ne fait rien s’il n’y a rien à partager ou personne à qui donner', () => {
+    expect(redistribute(amounts, 'sante')).toBeNull()
+    expect(redistribute({ logement: 35000, courses: 10000 }, 'courses')).toBeNull()
   })
 })
 

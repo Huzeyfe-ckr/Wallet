@@ -36,6 +36,32 @@ export function suggestBudget(total: number, ids: readonly CategoryId[] = Object
   return amounts
 }
 
+/**
+ * Vide un poste et partage son montant entre les autres, au prorata : le total
+ * ne change pas. Le logement et les factures ne reçoivent rien, leur montant ne
+ * se choisit pas. `null` s'il n'y a rien à partager ou personne à qui donner.
+ */
+export function redistribute(amounts: Amounts, from: CategoryId): Amounts | null {
+  const { [from]: freed = 0, ...others } = amounts
+  const receivers = Object.entries(others).filter(([id, amount]) => amount > 0 && !isFixed(id))
+  if (freed === 0 || receivers.length === 0) return null
+
+  const sum = receivers.reduce((total, [, amount]) => total + amount, 0)
+  const shares = receivers.map(([id, amount]) => {
+    const exact = (freed * amount) / sum
+    const share = Math.floor(exact / 100) * 100
+    return { id, share, missing: exact - share }
+  })
+  // Les unités perdues par l'arrondi vont à ceux qui en ont perdu le plus.
+  let left = freed - shares.reduce((total, { share }) => total + share, 0)
+  for (const { id, share } of shares.toSorted((a, b) => b.missing - a.missing)) {
+    const extra = Math.min(100, left)
+    left -= extra
+    others[id] = others[id]! + share + extra
+  }
+  return others
+}
+
 /** Budget converti dans une devise, au taux du jour. */
 export function budgetIn(budget: Budget, currency: Currency, rates: Rates): Amounts {
   return Object.fromEntries(
