@@ -1,7 +1,7 @@
-import type { AppData } from '../state/reducer'
+import { emptyData, type AppData } from '../state/reducer'
 import { suggestBudget } from './budget'
 import { addDays, addMonths, countDays, firstDay, lastDay, monthOf } from './dates'
-import type { CategoryId, Expense, Income, ISODate } from './types'
+import type { CategoryId, Expense, Income, ISODate, Settings } from './types'
 
 /** Générateur pseudo-aléatoire à graine fixe : l'exemple est le même à chaque essai. */
 function createRandom(seed: number) {
@@ -43,7 +43,8 @@ const MONTHLY: { id: string; day: string; category: CategoryId; note: string; pr
 const MONTHS_BEFORE = 3
 const MONTHS_AFTER = 2
 
-export function createDemo(today: ISODate): AppData {
+export function createDemo(today: ISODate, settings: Settings = emptyData.settings): AppData {
+  const lira = settings.rates.TRY ?? 55
   const random = createRandom(2027)
   const month = monthOf(today)
   const start = firstDay(addMonths(month, -MONTHS_BEFORE))
@@ -58,14 +59,14 @@ export function createDemo(today: ISODate): AppData {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay()
     const weekend = weekday === 0 || weekday === 6
     // La livre baisse un peu chaque jour, comme le vivrait la personne sur place.
-    const rate = Math.round((55.17 - (days - 1 - index) * 0.03) * 100) / 100
+    const rates = { TRY: Math.round((lira - (days - 1 - index) * 0.03) * 100) / 100 }
     const add = (category: CategoryId, note: string, price: number) =>
       expenses.push({
         id: `demo-${expenses.length}`,
         date,
         amount: price * 100,
         currency: 'TRY',
-        rate,
+        rates,
         category,
         note,
       })
@@ -79,7 +80,7 @@ export function createDemo(today: ISODate): AppData {
   }
 
   const income = (date: ISODate, euros: number, label: string) =>
-    incomes.push({ id: `demo-income-${incomes.length}`, date, amount: euros * 100, currency: 'EUR', rate: 55.17, label })
+    incomes.push({ id: `demo-income-${incomes.length}`, date, amount: euros * 100, currency: 'EUR', rates: { TRY: lira }, label })
   income(start, 1200, 'Économies de départ')
   for (let offset = -MONTHS_BEFORE; offset <= MONTHS_AFTER; offset++) {
     income(`${addMonths(month, offset)}-28`, 720, 'Gratification et bourse')
@@ -100,6 +101,6 @@ export function createDemo(today: ISODate): AppData {
       lastMonth: day <= today.slice(8) ? month : addMonths(month, -1),
     })),
     stay: { start, end },
-    settings: { display: 'EUR', rate: 55.17, rateDate: today },
+    settings: { ...settings, display: 'EUR' },
   }
 }

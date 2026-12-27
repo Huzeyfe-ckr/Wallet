@@ -1,10 +1,10 @@
 import { spentByCategory, sumAmounts, type Amounts } from './budget'
 import { CATEGORIES } from './categories'
 import { addDays, addMonths, countDays, firstDay, formatMonth, lastDay, monthOf, weekdayOf } from './dates'
-import { valueIn } from './money'
+import { convert, valueIn } from './money'
 import { monthOutlook } from './outlook'
 import { dailyTotals, withoutFixed } from './series'
-import type { Currency, Expense, ISODate, MonthKey, Stay } from './types'
+import type { Currency, Expense, ISODate, MonthKey, Rates, Stay } from './types'
 
 export interface Insight {
   id: string
@@ -22,7 +22,7 @@ interface Input {
   today: ISODate
   currency: Currency
   /** Taux du jour, pour exprimer les seuils dans la devise affichée. */
-  rate: number
+  rates: Rates
   stay: Stay | null
   /** Dépenses fixes encore à payer ce mois-ci. */
   reserved: number
@@ -38,11 +38,12 @@ const MIN_SMALL_COUNT = 10
 /** Arrondit à l'unité affichée, pour que l'écart soit celui des deux nombres écrits. */
 const toUnit = (amount: number) => Math.round(amount / 100) * 100
 
-export function findInsights({ expenses, budget, month, today, currency, rate, stay, reserved, format }: Input): Insight[] {
+export function findInsights({ expenses, budget, month, today, currency, rates, stay, reserved, format }: Input): Insight[] {
   const isCurrent = month === monthOf(today)
   const end = isCurrent ? today : lastDay(month)
   const elapsed = countDays(firstDay(month), end)
-  const scale = currency === 'EUR' ? 1 : rate
+  const notable = convert(NOTABLE, 'EUR', currency, rates)
+  const smallLimit = convert(SMALL, 'EUR', currency, rates)
   const inMonth = expenses.filter(({ date }) => monthOf(date) === month && date <= end)
   if (inMonth.length === 0 || elapsed < MIN_DAYS) return []
 
@@ -58,7 +59,7 @@ export function findInsights({ expenses, budget, month, today, currency, rate, s
       const used = spent[id] ?? 0
       if (fixed || limit === 0 || used >= limit || daysLeft === 0) continue
       const projected = Math.round((used / elapsed) * (elapsed + daysLeft))
-      if (projected - limit < NOTABLE * scale) continue
+      if (projected - limit < notable) continue
       insights.push({
         id: `pace-${id}`,
         tone: 'alerte',
@@ -79,7 +80,7 @@ export function findInsights({ expenses, budget, month, today, currency, rate, s
     currency,
   )
   const rises = CATEGORIES.map(({ id, label }) => ({ id, label, now: spent[id] ?? 0, then: before[id] ?? 0 }))
-    .filter(({ now, then }) => then > 0 && now - then >= NOTABLE * scale && now >= then * 1.25)
+    .filter(({ now, then }) => then > 0 && now - then >= notable && now >= then * 1.25)
     .sort((a, b) => b.now - b.then - (a.now - a.then))
   const rise = rises[0]
   if (rise) {
@@ -92,14 +93,14 @@ export function findInsights({ expenses, budget, month, today, currency, rate, s
   }
 
   // 3. Les petites dépenses qui s'additionnent.
-  const small = inMonth.map((expense) => valueIn(expense, currency)).filter((value) => value < SMALL * scale)
+  const small = inMonth.map((expense) => valueIn(expense, currency)).filter((value) => value < smallLimit)
   const smallTotal = small.reduce((sum, value) => sum + value, 0)
   if (small.length >= MIN_SMALL_COUNT) {
     insights.push({
       id: 'small',
       tone: 'info',
       title: `${format(smallTotal)} en petites dépenses`,
-      detail: `${small.length} achats de moins de ${format(SMALL * scale)} en ${monthName}.`,
+      detail: `${small.length} achats de moins de ${format(smallLimit)} en ${monthName}.`,
     })
   }
 

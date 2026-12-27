@@ -7,7 +7,7 @@ afterEach(cleanup)
 
 it('répartit un total, accepte un ajustement et enregistre', async () => {
   const onSubmit = vi.fn()
-  render(<BudgetForm budget={{ currency: 'EUR', amounts: {} }} rate={50} onSubmit={onSubmit} onCancel={vi.fn()} />)
+  render(<BudgetForm budget={{ currency: 'EUR', amounts: {} }} rates={{ TRY: 50 }} onSubmit={onSubmit} onCancel={vi.fn()} />)
   await userEvent.type(screen.getByLabelText('Total par mois'), '1000')
   await userEvent.click(screen.getByRole('button', { name: 'Répartir' }))
   const courses = screen.getByLabelText(/^Courses/)
@@ -21,7 +21,7 @@ it('répartit un total, accepte un ajustement et enregistre', async () => {
 
 it('convertit les montants quand la devise change', async () => {
   render(
-    <BudgetForm budget={{ currency: 'EUR', amounts: { courses: 10000 } }} rate={50} onSubmit={vi.fn()} onCancel={vi.fn()} />,
+    <BudgetForm budget={{ currency: 'EUR', amounts: { courses: 10000 } }} rates={{ TRY: 50 }} onSubmit={vi.fn()} onCancel={vi.fn()} />,
   )
   await userEvent.click(screen.getByLabelText('₺'))
   expect((screen.getByLabelText(/^Courses/) as HTMLInputElement).value).toBe('5000')

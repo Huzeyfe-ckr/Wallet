@@ -299,9 +299,13 @@ button.list-row:hover strong {
   flex: 1 1 180px;
 }
 
-/* Choix entre ₺ et € */
-.switch {
+/* Choix de la devise : ₺ et € en un clic, les autres dans la liste */
+.switch,
+.switch-usual {
   display: inline-flex;
+}
+
+.switch {
   flex: none;
   padding: 3px;
   border-radius: 10px;
@@ -326,6 +330,7 @@ button.list-row:hover strong {
   place-items: center;
   min-width: 40px;
   height: 38px;
+  padding: 0 8px;
   border-radius: 8px;
   color: var(--ink-2);
   font-weight: 600;
@@ -339,6 +344,36 @@ button.list-row:hover strong {
 .switch :focus-visible + span {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+.switch-more {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  color: var(--ink-2);
+}
+
+/* La vraie liste couvre le chevron : clavier et lecteur d'écran la trouvent. */
+.field .switch-more select,
+.switch-more select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch-more:has(:focus-visible) {
+  border-radius: 8px;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.topbar .switch-more {
+  color: var(--on-brand-2);
 }
 
 .topbar .switch {

@@ -7,7 +7,7 @@ const make = (date: string, amount: number, category: Expense['category']): Expe
   date,
   amount,
   currency: 'TRY',
-  rate: 50,
+  rates: { TRY: 50 },
   category,
   note: '',
 })
@@ -23,7 +23,7 @@ describe('suggestBudget', () => {
 })
 
 it('convertit le budget au taux du jour', () => {
-  expect(budgetIn({ currency: 'EUR', amounts: { courses: 10000 } }, 'TRY', 55)).toEqual({ courses: 550000 })
+  expect(budgetIn({ currency: 'EUR', amounts: { courses: 10000 } }, 'TRY', { TRY: 55 })).toEqual({ courses: 550000 })
 })
 
 it('additionne les dépenses du mois par catégorie', () => {

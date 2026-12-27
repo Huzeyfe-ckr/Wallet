@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { suggestBudget, sumAmounts, type Amounts } from '../domain/budget'
 import { CATEGORIES } from '../domain/categories'
 import { convert, formatInput, formatMoney, parseAmount } from '../domain/money'
-import type { Budget, CategoryId, Currency } from '../domain/types'
+import type { Budget, CategoryId, Currency, Rates } from '../domain/types'
 import { CategoryIcon } from './CategoryIcon'
 import { CurrencySwitch } from './CurrencySwitch'
 
@@ -25,12 +25,12 @@ const isInvalid = (input = '') => !/^[\s0.,]*$/.test(input) && parseAmount(input
 
 interface Props {
   budget: Budget
-  rate: number
+  rates: Rates
   onSubmit: (budget: Budget) => void
   onCancel: () => void
 }
 
-export function BudgetForm({ budget, rate, onSubmit, onCancel }: Props) {
+export function BudgetForm({ budget, rates, onSubmit, onCancel }: Props) {
   const id = useId()
   const [currency, setCurrency] = useState(budget.currency)
   const [total, setTotal] = useState('')
@@ -42,7 +42,7 @@ export function BudgetForm({ budget, rate, onSubmit, onCancel }: Props) {
   function changeCurrency(next: Currency) {
     const converted = Object.fromEntries(
       // Arrondi à l'unité : un budget au centime n'aide personne.
-      Object.entries(amounts).map(([key, amount]) => [key, Math.round(convert(amount, currency, next, rate) / 100) * 100]),
+      Object.entries(amounts).map(([key, amount]) => [key, Math.round(convert(amount, currency, next, rates) / 100) * 100]),
     )
     setInputs(toInputs(converted))
     setCurrency(next)
@@ -64,7 +64,7 @@ export function BudgetForm({ budget, rate, onSubmit, onCancel }: Props) {
             data-autofocus
             inputMode="decimal"
             autoComplete="off"
-            placeholder={currency === 'EUR' ? '800' : '45 000'}
+            placeholder={String(Math.round(convert(800, 'EUR', currency, rates) / 100) * 100)}
             value={total}
             onChange={(event) => setTotal(event.target.value)}
           />

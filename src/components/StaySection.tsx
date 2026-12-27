@@ -1,7 +1,7 @@
 import { Banknote } from 'lucide-react'
 import { useState } from 'react'
 import { formatShortDate } from '../domain/dates'
-import { formatMoney } from '../domain/money'
+import { formatMoney, freezeRates } from '../domain/money'
 import type { Income } from '../domain/types'
 import { useApp } from '../state/AppState'
 import { useMoney } from '../state/useMoney'
@@ -12,7 +12,7 @@ import { StayForm } from './StayForm'
 
 /** Dates du séjour et rentrées d'argent. */
 export function StaySection() {
-  const { data, dispatch, today } = useApp()
+  const { data, dispatch, rates, today } = useApp()
   const { notify } = useUI()
   const money = useMoney()
   const [form, setForm] = useState<{ income?: Income } | null>(null)
@@ -75,11 +75,15 @@ export function StaySection() {
       {form && (
         <Dialog title={edited ? 'Modifier la rentrée' : 'Nouvelle rentrée d’argent'} onClose={() => setForm(null)}>
           <IncomeForm
-            rate={data.settings.rate}
+            rates={rates}
             initial={edited}
             onCancel={() => setForm(null)}
             onSubmit={(draft) => {
-              dispatch({ type: 'income/save', income: { ...draft, id: edited?.id ?? crypto.randomUUID() } })
+              const frozen = freezeRates(draft.rates, draft.currency, data.budget.currency)
+              dispatch({
+                type: 'income/save',
+                income: { ...draft, rates: frozen, id: edited?.id ?? crypto.randomUUID() },
+              })
               notify({ message: 'Rentrée enregistrée' })
               setForm(null)
             }}

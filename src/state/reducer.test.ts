@@ -7,7 +7,7 @@ const expense: Expense = {
   date: '2027-01-04',
   amount: 100,
   currency: 'TRY',
-  rate: 55,
+  rates: { TRY: 55 },
   category: 'courses',
   note: '',
 }

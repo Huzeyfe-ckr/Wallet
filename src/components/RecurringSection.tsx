@@ -13,7 +13,7 @@ import { RecurringForm } from './RecurringForm'
 
 /** Loyer, factures, abonnements : tout ce qui revient chaque mois. */
 export function RecurringSection() {
-  const { data, dispatch } = useApp()
+  const { data, dispatch, rates } = useApp()
   const { notify } = useUI()
   const money = useMoney()
   const [form, setForm] = useState<{ item?: Recurring } | null>(null)
@@ -62,7 +62,7 @@ export function RecurringSection() {
       {form && (
         <Dialog title={edited ? 'Modifier la dépense fixe' : 'Nouvelle dépense fixe'} onClose={() => setForm(null)}>
           <RecurringForm
-            rate={data.settings.rate}
+            rates={rates}
             initial={edited}
             onCancel={() => setForm(null)}
             onSubmit={(draft) => {

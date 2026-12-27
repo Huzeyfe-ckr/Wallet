@@ -107,6 +107,10 @@ h2 {
   font-size: 1.0625rem;
 }
 
+h3 {
+  font-size: 1rem;
+}
+
 /* Téléphone : la navigation passe en bas, sous le pouce. */
 @media (max-width: 760px) {
   .topbar-inner {

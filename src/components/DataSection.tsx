@@ -16,7 +16,7 @@ const count = (total: number, word: string) => `${total} ${word}${total > 1 ? 's
 
 /** Export, sauvegarde, restauration et remise à zéro. */
 export function DataSection() {
-  const { data, dispatch } = useApp()
+  const { data, dispatch, rates } = useApp()
   const { notify } = useUI()
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState(false)
@@ -65,7 +65,7 @@ export function DataSection() {
           type="button"
           className="button"
           disabled={data.expenses.length === 0}
-          onClick={() => download(`wallet-depenses-${todayISO()}.csv`, toCSV(data.expenses), 'text/csv')}
+          onClick={() => download(`wallet-depenses-${todayISO()}.csv`, toCSV(data.expenses, rates), 'text/csv')}
         >
           Exporter en CSV
         </button>

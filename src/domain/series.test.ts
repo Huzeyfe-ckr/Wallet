@@ -7,7 +7,7 @@ const make = (date: string, amount: number, category: Expense['category'] = 'cou
   date,
   amount,
   currency: 'EUR',
-  rate: 55,
+  rates: { TRY: 55 },
   category,
   note: '',
 })

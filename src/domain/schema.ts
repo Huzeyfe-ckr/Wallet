@@ -1,16 +1,16 @@
 import type { AppData } from '../state/reducer'
 import { emptyData } from '../state/reducer'
 import { isCategoryId } from './categories'
-import type { Budget, Currency, Expense, Income, Recurring, Settings, Stay } from './types'
+import { DEFAULT_RATES, isCurrency } from './currencies'
+import type { Budget, Expense, Income, Rates, Recurring, Settings, Stay } from './types'
 
 /** Version du format enregistré. À augmenter si un champ change de sens. */
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 type Fields = Record<string, unknown>
 
 const isObject = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-const isCurrency = (value: unknown): value is Currency => value === 'TRY' || value === 'EUR'
 const isAmount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0
 const isRate = (value: unknown): value is number => Number.isFinite(value) && (value as number) > 0
 
@@ -20,20 +20,26 @@ export function isDate(value: unknown): value is string {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
 }
 
+/** Écarte les taux illisibles : celui du jour prendra leur place. */
+function parseRates(value: unknown): Rates {
+  if (!isObject(value)) return {}
+  return Object.fromEntries(Object.entries(value).filter(([key, rate]) => isCurrency(key) && isRate(rate))) as Rates
+}
+
 function parseExpense(value: unknown): Expense | null {
   if (!isObject(value)) return null
-  const { id, date, amount, currency, rate, category, note } = value
+  const { id, date, amount, currency, rates, category, note } = value
   if (typeof id !== 'string' || !isDate(date) || !isAmount(amount)) return null
-  if (!isCurrency(currency) || !isRate(rate) || !isCategoryId(category)) return null
-  return { id, date, amount, currency, rate, category, note: typeof note === 'string' ? note : '' }
+  if (!isCurrency(currency) || !isObject(rates) || !isCategoryId(category)) return null
+  return { id, date, amount, currency, rates: parseRates(rates), category, note: typeof note === 'string' ? note : '' }
 }
 
 function parseIncome(value: unknown): Income | null {
   if (!isObject(value)) return null
-  const { id, date, amount, currency, rate, label } = value
+  const { id, date, amount, currency, rates, label } = value
   if (typeof id !== 'string' || !isDate(date) || !isAmount(amount)) return null
-  if (!isCurrency(currency) || !isRate(rate)) return null
-  return { id, date, amount, currency, rate, label: typeof label === 'string' ? label : '' }
+  if (!isCurrency(currency) || !isObject(rates)) return null
+  return { id, date, amount, currency, rates: parseRates(rates), label: typeof label === 'string' ? label : '' }
 }
 
 function parseRecurring(value: unknown): Recurring | null {
@@ -72,8 +78,9 @@ function parseSettings(value: unknown): Settings {
   if (!isObject(value)) return defaults
   return {
     display: isCurrency(value.display) ? value.display : defaults.display,
-    rate: isRate(value.rate) ? value.rate : defaults.rate,
-    rateDate: isDate(value.rateDate) ? value.rateDate : defaults.rateDate,
+    rates: { ...DEFAULT_RATES, ...parseRates(value.rates) },
+    ratesDate: isDate(value.ratesDate) ? value.ratesDate : defaults.ratesDate,
+    bankRates: parseRates(value.bankRates),
   }
 }
 
@@ -85,9 +92,26 @@ function parseList<T>(value: unknown, parse: (item: unknown) => T | null): T[] |
   return items.includes(null) ? null : (items as T[])
 }
 
+/** La version 1 ne connaissait qu'un taux : le nombre de livres pour 1 euro. */
+function fromVersion1(value: Fields): Fields {
+  const upgrade = (item: unknown) =>
+    isObject(item) && isRate(item.rate) ? { ...item, rates: { TRY: item.rate } } : item
+  const list = (items: unknown) => (Array.isArray(items) ? items.map(upgrade) : items)
+  const settings = upgrade(value.settings)
+  return {
+    ...value,
+    version: SCHEMA_VERSION,
+    expenses: list(value.expenses),
+    incomes: list(value.incomes),
+    settings: isObject(settings) ? { ...settings, ratesDate: settings.rateDate } : settings,
+  }
+}
+
 /** Vérifie des données venues de l'extérieur. `null` : illisibles, ne rien écraser. */
-export function parseAppData(value: unknown): AppData | null {
-  if (!isObject(value) || value.version !== SCHEMA_VERSION) return null
+export function parseAppData(input: unknown): AppData | null {
+  if (!isObject(input)) return null
+  const value = input.version === 1 ? fromVersion1(input) : input
+  if (value.version !== SCHEMA_VERSION) return null
   const expenses = parseList(value.expenses, parseExpense)
   const incomes = parseList(value.incomes, parseIncome)
   const recurring = parseList(value.recurring, parseRecurring)

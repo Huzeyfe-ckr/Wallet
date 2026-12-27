@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { convert, formatMoney, formatRate, parseAmount } from '../domain/money'
-import type { Currency } from '../domain/types'
+import type { Currency, Rates } from '../domain/types'
 import { CurrencySwitch } from './CurrencySwitch'
 
 export const AMOUNT_ERROR = 'Entre un montant supérieur à zéro, par exemple 120 ou 85,50.'
@@ -8,16 +8,17 @@ export const AMOUNT_ERROR = 'Entre un montant supérieur à zéro, par exemple 1
 interface Props {
   value: string
   currency: Currency
-  rate: number
+  rates: Rates
   error: boolean
   onChange: (value: string) => void
   onCurrencyChange: (currency: Currency) => void
 }
 
 /** Montant et devise, avec la conversion en direct. */
-export function AmountField({ value, currency, rate, error, onChange, onCurrencyChange }: Props) {
+export function AmountField({ value, currency, rates, error, onChange, onCurrencyChange }: Props) {
   const id = useId()
-  const other: Currency = currency === 'TRY' ? 'EUR' : 'TRY'
+  const other = currency === 'EUR' ? 'TRY' : 'EUR'
+  const rate = currency === 'EUR' ? formatRate('EUR', other, rates) : formatRate('EUR', currency, rates)
   const amount = parseAmount(value)
 
   return (
@@ -39,8 +40,8 @@ export function AmountField({ value, currency, rate, error, onChange, onCurrency
       </div>
       <p className="muted">
         {amount === null
-          ? formatRate(rate)
-          : `Soit ${formatMoney(convert(amount, currency, other, rate), other)} (${formatRate(rate)})`}
+          ? rate
+          : `Soit ${formatMoney(convert(amount, currency, other, rates), other)} (${rate})`}
       </p>
       {error && (
         <p className="error" id={`${id}-error`} role="alert">

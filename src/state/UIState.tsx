@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Dialog } from '../components/Dialog'
 import { ExpenseForm, type ExpenseDraft } from '../components/ExpenseForm'
+import { freezeRates } from '../domain/money'
 import type { Expense } from '../domain/types'
 import { useApp } from './AppState'
 
@@ -20,7 +21,7 @@ const Context = createContext<UIState | null>(null)
 const TOAST_DURATION = 6000
 
 export function UIProvider({ children }: { children: ReactNode }) {
-  const { data, dispatch } = useApp()
+  const { data, dispatch, rates } = useApp()
   const [form, setForm] = useState<{ expense?: Expense } | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
 
@@ -33,7 +34,8 @@ export function UIProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer)
   }, [toast])
 
-  function save(draft: ExpenseDraft) {
+  function save(input: ExpenseDraft) {
+    const draft = { ...input, rates: freezeRates(input.rates, input.currency, data.budget.currency) }
     const edited = form?.expense
     if (edited) dispatch({ type: 'expense/update', expense: { ...edited, ...draft } })
     else dispatch({ type: 'expense/add', expense: { ...draft, id: crypto.randomUUID() } })
@@ -54,7 +56,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
       {form && (
         <Dialog title={edited ? 'Modifier la dépense' : 'Nouvelle dépense'} onClose={() => setForm(null)}>
           <ExpenseForm
-            rate={data.settings.rate}
+            rates={rates}
             initial={edited}
             onSubmit={save}
             onCancel={() => setForm(null)}

@@ -1,6 +1,6 @@
 import { addMonths, lastDay, monthOf } from './dates'
 import { convert } from './money'
-import type { Currency, Expense, ISODate, MonthKey, Recurring, Stay } from './types'
+import type { Currency, Expense, ISODate, MonthKey, Rates, Recurring, Stay } from './types'
 
 /** Échéance d'un mois donné. Le 31 tombe le dernier jour des mois plus courts. */
 export function occurrence(start: ISODate, month: MonthKey): ISODate {
@@ -19,7 +19,8 @@ const nextMonth = (recurring: Recurring): MonthKey =>
 export function applyRecurring(
   recurrings: readonly Recurring[],
   today: ISODate,
-  rate: number,
+  /** Taux du jour à figer dans une dépense de cette devise. */
+  ratesFor: (currency: Currency) => Rates,
   stay: Stay | null,
 ): { expenses: Expense[]; recurring: Recurring[] } {
   const expenses: Expense[] = []
@@ -33,7 +34,7 @@ export function applyRecurring(
         date,
         amount: item.amount,
         currency: item.currency,
-        rate,
+        rates: ratesFor(item.currency),
         category: item.category,
         note: item.note,
       })
@@ -56,11 +57,11 @@ export function reservedThisMonth(
   today: ISODate,
   stay: Stay | null,
   currency: Currency,
-  rate: number,
+  rates: Rates,
 ): number {
   return recurrings.reduce((total, item) => {
     const date = nextOccurrence(item, stay)
     const isDue = date !== null && date > today && monthOf(date) === monthOf(today)
-    return isDue ? total + convert(item.amount, item.currency, currency, rate) : total
+    return isDue ? total + convert(item.amount, item.currency, currency, rates) : total
   }, 0)
 }
