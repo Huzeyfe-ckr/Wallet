@@ -21,7 +21,7 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 | US | En tant que stagiaire, je veux… | Afin de… | Points | Statut |
 |---|---|---|---|---|
 | US-05 | fixer un budget par mois et par catégorie | me donner des limites | 5 | Fait |
-| US-06 | voir ce que je peux dépenser par jour | décider sur le moment | 5 | À faire |
+| US-06 | voir ce que je peux dépenser par jour | décider sur le moment | 5 | Fait |
 | US-07 | noter mes rentrées d'argent et mes dates de stage | tenir jusqu'à la fin du séjour | 5 | À faire |
 
 ## Sprint 3 : comprendre (v0.3.0)
@@ -79,7 +79,8 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 - Chaque catégorie montre dépensé, budget et reste, avec un signal à 80 % et à 100 %.
 
 **US-06**
-- Le montant par jour = budget restant ÷ jours restants, aujourd'hui compris.
+- Le montant du jour = budget restant ce matin ÷ jours restants, aujourd'hui compris, moins ce qui est déjà dépensé aujourd'hui.
+- La prévision de fin de mois projette les dépenses courantes ; logement et factures comptent tels quels.
 - Sans budget, l'app propose d'en créer un au lieu d'afficher des zéros.
 
 **US-07**
