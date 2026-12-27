@@ -3,6 +3,21 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [1.1.0] - 2026-12-27
+
+### Ajouté
+- Toutes les devises, pour saisir comme pour afficher, avec les taux relus chaque jour par API (US-23).
+- Taux de ta banque, qui remplace celui lu en ligne (US-23).
+- Page Convertir, d'où un montant peut devenir une dépense (US-24).
+- Catégories personnelles, créées depuis une dépense, le budget ou les réglages (US-25).
+- Partage du montant d'un poste mis à 0 entre les autres postes (US-26).
+- Bouton « Ajouter une dépense » sur l'accueil et la page Dépenses.
+
+### Changé
+- L'app s'appelle Wallet. Les données de la version 1.0 sont reprises automatiquement (US-22).
+- La navigation passe en bas de l'écran sur tablette aussi.
+- La colonne « Taux » du CSV donne le taux de la devise de la dépense, pour 1 €.
+
 ## [1.0.0] - 2026-12-27
 
 ### Ajouté
