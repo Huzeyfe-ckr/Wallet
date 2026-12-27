@@ -272,6 +272,44 @@ button.list-row:hover strong {
   outline-offset: 2px;
 }
 
+button.category-choice {
+  border-style: dashed;
+  background: none;
+  color: var(--ink-2);
+}
+
+.category-editor {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.dialog-body > .category-editor {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.category-editor .switch {
+  justify-self: start;
+  background: var(--surface);
+}
+
+.icon-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.icon-choices .category-choice {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
 .category-choice input {
   position: absolute;
   opacity: 0;
@@ -299,9 +337,61 @@ button.list-row:hover strong {
   flex: 1 1 180px;
 }
 
-/* Choix entre ₺ et € */
-.switch {
+/* Convertisseur */
+.convert-pair {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.convert-pair .button {
+  padding: 0 12px;
+}
+
+.convert-pair .button svg {
+  rotate: 90deg;
+}
+
+.result {
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+[aria-pressed='true'] strong {
+  color: var(--accent);
+}
+
+@media (max-width: 560px) {
+  .convert-pair {
+    grid-template-columns: 1fr auto;
+  }
+
+  .convert-pair .button {
+    grid-row: span 2;
+    align-self: center;
+    margin-top: 26px;
+  }
+
+  .convert-pair .button svg {
+    rotate: none;
+  }
+
+  .convert-pair .field:last-child {
+    grid-row: 2;
+  }
+}
+
+/* Choix de la devise : ₺ et € en un clic, les autres dans la liste */
+.switch,
+.switch-usual {
   display: inline-flex;
+}
+
+.switch {
   flex: none;
   padding: 3px;
   border-radius: 10px;
@@ -326,6 +416,7 @@ button.list-row:hover strong {
   place-items: center;
   min-width: 40px;
   height: 38px;
+  padding: 0 8px;
   border-radius: 8px;
   color: var(--ink-2);
   font-weight: 600;
@@ -339,6 +430,36 @@ button.list-row:hover strong {
 .switch :focus-visible + span {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+.switch-more {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  color: var(--ink-2);
+}
+
+/* La vraie liste couvre le chevron : clavier et lecteur d'écran la trouvent. */
+.field .switch-more select,
+.switch-more select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch-more:has(:focus-visible) {
+  border-radius: 8px;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.topbar .switch-more {
+  color: var(--on-brand-2);
 }
 
 .topbar .switch {
@@ -451,11 +572,13 @@ button.list-row:hover strong {
   cursor: pointer;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1080px) {
   .toast-zone {
     bottom: calc(84px + env(safe-area-inset-bottom));
   }
+}
 
+@media (max-width: 760px) {
   .filters select {
     flex: 1 1 140px;
     min-width: 0;
@@ -588,12 +711,39 @@ button.list-row:hover strong {
   text-align: right;
 }
 
+/* Reste visible pendant la saisie : on voit le total bouger, ou pas. */
+.budget-total {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 8px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
 .total-line {
   display: flex;
   justify-content: space-between;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
   font-weight: 600;
+}
+
+/* Deux lignes réservées : le message ne décale pas les boutons sous le doigt. */
+.spread-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.text-button {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .button:disabled {
@@ -609,6 +759,10 @@ input[aria-invalid='true'] {
 .today {
   display: grid;
   gap: 20px;
+}
+
+.today > .button {
+  justify-self: start;
 }
 
 .hero {
@@ -711,6 +865,6 @@ input[aria-invalid='true'] {
   color: var(--good);
 }
 
-.stack > .button.danger {
+.stack > .button {
   justify-self: start;
 }

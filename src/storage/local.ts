@@ -1,9 +1,11 @@
 import { parseAppData, serialize } from '../domain/schema'
 import { emptyData, type AppData } from '../state/reducer'
 
-export const STORAGE_KEY = 'cuzdan'
+export const STORAGE_KEY = 'wallet'
 /** Copie de secours des données que l'app n'a pas su lire. */
-export const RESCUE_KEY = 'cuzdan:illisible'
+export const RESCUE_KEY = 'wallet:illisible'
+/** Clé de la version 1.0, avant le changement de nom de l'app. */
+const LEGACY_KEY = 'cuzdan'
 
 export interface Loaded {
   data: AppData
@@ -20,10 +22,15 @@ export function decode(raw: string): AppData | null {
 }
 
 export function load(storage: Storage = localStorage): Loaded {
-  const raw = storage.getItem(STORAGE_KEY)
+  const current = storage.getItem(STORAGE_KEY)
+  const raw = current ?? storage.getItem(LEGACY_KEY)
   if (raw === null) return { data: emptyData, unreadable: false }
   const data = decode(raw)
-  if (data) return { data, unreadable: false }
+  if (data) {
+    // L'ancienne copie ne part qu'une fois la nouvelle bien écrite.
+    if (current === null && save(data, storage)) storage.removeItem(LEGACY_KEY)
+    return { data, unreadable: false }
+  }
   storage.setItem(RESCUE_KEY, raw)
   return { data: emptyData, unreadable: true }
 }

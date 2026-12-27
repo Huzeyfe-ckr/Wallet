@@ -18,9 +18,12 @@ const KINDS = [
 const MIN_LABELLED_SHARE = 0.12
 
 export function BreakdownChart({ month }: { month: MonthKey }) {
-  const { aggregated } = useApp()
+  const { aggregated, categories } = useApp()
   const money = useMoney()
-  const result = useMemo(() => breakdown(aggregated, month, money.currency), [aggregated, month, money.currency])
+  const result = useMemo(
+    () => breakdown(aggregated, month, money.currency, categories),
+    [aggregated, month, money.currency, categories],
+  )
   const highest = result.categories[0]?.amount ?? 1
   const previousName = formatMonth(addMonths(month, -1)).split(' ')[0]!
 
@@ -64,7 +67,7 @@ export function BreakdownChart({ month }: { month: MonthKey }) {
             title={`${category.label} : ${percent.format(share)} du mois. ${money.format(previous, true)} en ${previousName}.`}
           >
             <span className="bar-label">
-              <CategoryIcon id={category.id} size={18} />
+              <CategoryIcon category={category} size={18} />
               {category.label}
             </span>
             <span className="bar-track">

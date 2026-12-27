@@ -1,6 +1,6 @@
 import { CircleAlert, TriangleAlert } from 'lucide-react'
 import { budgetLevel, type Amounts } from '../domain/budget'
-import { CATEGORIES } from '../domain/categories'
+import { useApp } from '../state/AppState'
 import { useMoney } from '../state/useMoney'
 import { CategoryIcon } from './CategoryIcon'
 import { Meter } from './Meter'
@@ -8,11 +8,12 @@ import { Meter } from './Meter'
 /** Dépensé et reste par catégorie. Les montants sont dans la devise affichée. */
 export function CategoryBudgets({ spent, budget }: { spent: Amounts; budget: Amounts }) {
   const money = useMoney()
-  const rows = CATEGORIES.filter(({ id }) => budget[id] || spent[id])
+  const rows = useApp().categories.filter(({ id }) => budget[id] || spent[id])
 
   return (
     <ul className="list card">
-      {rows.map(({ id, label }) => {
+      {rows.map((category) => {
+        const { id, label } = category
         const used = spent[id] ?? 0
         const limit = budget[id] ?? 0
         const level = budgetLevel(id, used, limit)
@@ -20,7 +21,7 @@ export function CategoryBudgets({ spent, budget }: { spent: Amounts; budget: Amo
         return (
           <li key={id} className="budget-row">
             <span className="list-icon">
-              <CategoryIcon id={id} />
+              <CategoryIcon category={category} />
             </span>
             <p className="budget-line">
               <strong>{label}</strong>

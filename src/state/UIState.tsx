@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Dialog } from '../components/Dialog'
-import { ExpenseForm, type ExpenseDraft } from '../components/ExpenseForm'
+import { ExpenseForm, type ExpenseDraft, type Prefill } from '../components/ExpenseForm'
+import { freezeRates } from '../domain/money'
 import type { Expense } from '../domain/types'
 import { useApp } from './AppState'
 
@@ -10,8 +11,8 @@ interface Toast {
 }
 
 interface UIState {
-  /** Ouvre le formulaire, vide ou avec une dépense à modifier. */
-  openExpense: (expense?: Expense) => void
+  /** Ouvre le formulaire, vide, avec une dépense à modifier ou un montant déjà connu. */
+  openExpense: (expense?: Expense, prefill?: Prefill) => void
   notify: (toast: Toast) => void
 }
 
@@ -20,11 +21,14 @@ const Context = createContext<UIState | null>(null)
 const TOAST_DURATION = 6000
 
 export function UIProvider({ children }: { children: ReactNode }) {
-  const { data, dispatch } = useApp()
-  const [form, setForm] = useState<{ expense?: Expense } | null>(null)
+  const { data, dispatch, rates } = useApp()
+  const [form, setForm] = useState<{ expense?: Expense; prefill?: Prefill } | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
 
-  const openExpense = useCallback((expense?: Expense) => setForm({ expense }), [])
+  const openExpense = useCallback(
+    (expense?: Expense, prefill?: Prefill) => setForm({ expense, prefill }),
+    [],
+  )
   const value = useMemo(() => ({ openExpense, notify: setToast }), [openExpense])
 
   useEffect(() => {
@@ -33,7 +37,8 @@ export function UIProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer)
   }, [toast])
 
-  function save(draft: ExpenseDraft) {
+  function save(input: ExpenseDraft) {
+    const draft = { ...input, rates: freezeRates(input.rates, input.currency, data.budget.currency) }
     const edited = form?.expense
     if (edited) dispatch({ type: 'expense/update', expense: { ...edited, ...draft } })
     else dispatch({ type: 'expense/add', expense: { ...draft, id: crypto.randomUUID() } })
@@ -54,8 +59,9 @@ export function UIProvider({ children }: { children: ReactNode }) {
       {form && (
         <Dialog title={edited ? 'Modifier la dépense' : 'Nouvelle dépense'} onClose={() => setForm(null)}>
           <ExpenseForm
-            rate={data.settings.rate}
+            rates={rates}
             initial={edited}
+            prefill={form.prefill}
             onSubmit={save}
             onCancel={() => setForm(null)}
             onDelete={edited && (() => remove(edited))}

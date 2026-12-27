@@ -1,7 +1,6 @@
-import { Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ExpenseRow } from '../components/ExpenseRow'
-import { CATEGORIES } from '../domain/categories'
 import { formatDay, formatMonth } from '../domain/dates'
 import { filterExpenses, groupByDay, listMonths } from '../domain/expenses'
 import type { CategoryId, Expense } from '../domain/types'
@@ -10,7 +9,7 @@ import { useMoney } from '../state/useMoney'
 import { useUI } from '../state/UIState'
 
 export function ExpensesPage() {
-  const { data } = useApp()
+  const { data, categories } = useApp()
   const money = useMoney()
   const { openExpense } = useUI()
   const [month, setMonth] = useState('')
@@ -19,8 +18,13 @@ export function ExpensesPage() {
 
   const months = useMemo(() => listMonths(data.expenses), [data.expenses])
   const shown = useMemo(
-    () => filterExpenses(data.expenses, { month: month || undefined, category: category || undefined, text }),
-    [data.expenses, month, category, text],
+    () =>
+      filterExpenses(
+        data.expenses,
+        { month: month || undefined, category: category || undefined, text },
+        categories,
+      ),
+    [data.expenses, month, category, text, categories],
   )
   const days = useMemo(() => groupByDay(shown), [shown])
   const total = (expenses: Expense[]) => expenses.reduce((sum, expense) => sum + money.value(expense), 0)
@@ -47,12 +51,17 @@ export function ExpensesPage() {
     <>
       <header className="page-header">
         <h1>Dépenses</h1>
-        <p>
-          <strong>{money.format(total(shown))}</strong>{' '}
-          <span className="muted">
-            {shown.length} dépense{shown.length > 1 ? 's' : ''}
-          </span>
-        </p>
+        <div className="section-header">
+          <p>
+            <strong>{money.format(total(shown))}</strong>{' '}
+            <span className="muted">
+              {shown.length} dépense{shown.length > 1 ? 's' : ''}
+            </span>
+          </p>
+          <button type="button" className="button" onClick={() => openExpense()}>
+            <Plus size={18} aria-hidden /> Ajouter une dépense
+          </button>
+        </div>
       </header>
 
       <div className="filters">
@@ -70,7 +79,7 @@ export function ExpensesPage() {
           onChange={(event) => setCategory(event.target.value as CategoryId | '')}
         >
           <option value="">Toutes catégories</option>
-          {CATEGORIES.map(({ id, label }) => (
+          {categories.map(({ id, label }) => (
             <option key={id} value={id}>
               {label}
             </option>

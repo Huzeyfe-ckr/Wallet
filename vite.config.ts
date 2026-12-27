@@ -12,9 +12,9 @@ export default defineConfig({
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       manifest: {
-        name: 'Cüzdan, budget de stage',
-        short_name: 'Cüzdan',
-        description: 'Budget de stage en Turquie, en livres et en euros.',
+        name: 'Wallet, budget de stage',
+        short_name: 'Wallet',
+        description: 'Budget de stage en Turquie, en livres, en euros et dans toutes les devises.',
         lang: 'fr',
         start_url: './',
         scope: './',
@@ -33,5 +33,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/test-setup.ts'],
   },
 })

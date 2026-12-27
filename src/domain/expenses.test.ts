@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CATEGORIES } from './categories'
 import { filterExpenses, groupByDay, listMonths } from './expenses'
 import type { Expense } from './types'
 
@@ -7,7 +8,7 @@ const make = (id: string, date: string, extra: Partial<Expense> = {}): Expense =
   date,
   amount: 1000,
   currency: 'TRY',
-  rate: 55,
+  rates: { TRY: 55 },
   category: 'courses',
   note: '',
   ...extra,
@@ -22,13 +23,13 @@ const ids = (list: Expense[]) => list.map((expense) => expense.id)
 
 describe('filterExpenses', () => {
   it('filtre par mois et par catégorie', () => {
-    expect(ids(filterExpenses(expenses, { month: '2027-01' }))).toEqual(['a', 'b'])
-    expect(ids(filterExpenses(expenses, { month: '2027-01', category: 'courses' }))).toEqual(['b'])
+    expect(ids(filterExpenses(expenses, { month: '2027-01' }, CATEGORIES))).toEqual(['a', 'b'])
+    expect(ids(filterExpenses(expenses, { month: '2027-01', category: 'courses' }, CATEGORIES))).toEqual(['b'])
   })
 
   it('cherche sans tenir compte des accents français et turcs', () => {
-    expect(ids(filterExpenses(expenses, { text: 'cafe isik' }))).toEqual(['a'])
-    expect(ids(filterExpenses(expenses, { text: 'TRANSPORT' }))).toEqual(['c'])
+    expect(ids(filterExpenses(expenses, { text: 'cafe isik' }, CATEGORIES))).toEqual(['a'])
+    expect(ids(filterExpenses(expenses, { text: 'TRANSPORT' }, CATEGORIES))).toEqual(['c'])
   })
 })
 

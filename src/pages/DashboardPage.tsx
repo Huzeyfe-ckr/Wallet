@@ -9,21 +9,22 @@ import { formatDay, monthOf } from '../domain/dates'
 import { createDemo } from '../domain/demo'
 import { groupByDay } from '../domain/expenses'
 import { monthOutlook } from '../domain/outlook'
-import type { CategoryId } from '../domain/types'
 import { useApp } from '../state/AppState'
 import { useMoney } from '../state/useMoney'
 import { useReserved } from '../state/useReserved'
+import { useUI } from '../state/UIState'
 
 const RECENT = 5
 
 export function DashboardPage() {
-  const { data, dispatch, aggregated, today } = useApp()
+  const { data, dispatch, aggregated, rates, today } = useApp()
   const { currency } = useMoney()
-  const { expenses, settings } = data
+  const { openExpense } = useUI()
+  const { expenses } = data
   // L'exemple remplace tout : on ne le propose que s'il n'y a rien à perdre.
-  const isEmpty = expenses.length === 0 && data.incomes.length === 0 && !data.stay
+  const isEmpty = expenses.length === 0 && data.incomes.length === 0 && data.categories.length === 0 && !data.stay
 
-  const budget = useMemo(() => budgetIn(data.budget, currency, settings.rate), [data.budget, currency, settings.rate])
+  const budget = useMemo(() => budgetIn(data.budget, currency, rates), [data.budget, currency, rates])
   const total = sumAmounts(budget)
   const reserved = useReserved()
   const outlook = useMemo(
@@ -38,10 +39,10 @@ export function DashboardPage() {
 
   // Seules les catégories à surveiller remontent sur l'accueil.
   const watched: Amounts = {}
-  for (const [id, amount] of Object.entries(spent) as [CategoryId, number][]) {
+  for (const [id, amount] of Object.entries(spent)) {
     if (budget[id] && budgetLevel(id, amount, budget[id]) !== 'ok') watched[id] = amount
   }
-  const watchedBudget = Object.fromEntries(Object.keys(watched).map((id) => [id, budget[id as CategoryId]!]))
+  const watchedBudget = Object.fromEntries(Object.keys(watched).map((id) => [id, budget[id]!]))
 
   return (
     <div className="dashboard">
@@ -57,11 +58,14 @@ export function DashboardPage() {
             <a className="button primary" href="#/budget">
               Créer mon budget
             </a>
+            <button type="button" className="button" onClick={() => openExpense()}>
+              Ajouter une dépense
+            </button>
             {isEmpty && (
               <button
                 type="button"
                 className="button"
-                onClick={() => dispatch({ type: 'data/replace', data: createDemo(today) })}
+                onClick={() => dispatch({ type: 'data/replace', data: createDemo(today, data.settings) })}
               >
                 Essayer avec un exemple
               </button>

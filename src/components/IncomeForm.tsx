@@ -1,20 +1,20 @@
 import { useId, useState, type FormEvent } from 'react'
 import { todayISO } from '../domain/dates'
 import { formatInput, parseAmount } from '../domain/money'
-import type { Currency, Income } from '../domain/types'
+import type { Currency, Income, Rates } from '../domain/types'
 import { AmountField } from './AmountField'
 
 interface Props {
-  rate: number
+  rates: Rates
   initial?: Income
   onSubmit: (income: Omit<Income, 'id'>) => void
   onCancel: () => void
   onDelete?: () => void
 }
 
-export function IncomeForm({ rate: currentRate, initial, onSubmit, onCancel, onDelete }: Props) {
+export function IncomeForm({ rates: today, initial, onSubmit, onCancel, onDelete }: Props) {
   const id = useId()
-  const rate = initial?.rate ?? currentRate
+  const rates = initial ? { ...today, ...initial.rates } : today
   const [amount, setAmount] = useState(initial ? formatInput(initial.amount) : '')
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? 'EUR')
   const [date, setDate] = useState(initial?.date ?? todayISO())
@@ -26,7 +26,7 @@ export function IncomeForm({ rate: currentRate, initial, onSubmit, onCancel, onD
     event.preventDefault()
     setSubmitted(true)
     if (parsed === null || !date) return
-    onSubmit({ amount: parsed, currency, rate, date, label: label.trim() })
+    onSubmit({ amount: parsed, currency, rates, date, label: label.trim() })
   }
 
   return (
@@ -34,7 +34,7 @@ export function IncomeForm({ rate: currentRate, initial, onSubmit, onCancel, onD
       <AmountField
         value={amount}
         currency={currency}
-        rate={rate}
+        rates={rates}
         error={submitted && parsed === null}
         onChange={setAmount}
         onCurrencyChange={setCurrency}

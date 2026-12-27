@@ -1,7 +1,7 @@
-import { getCategory } from './categories'
+import { getCategory, type Category } from './categories'
 import { monthOf } from './dates'
 import { valueIn } from './money'
-import type { CategoryId, Currency, Expense, ISODate, MonthKey } from './types'
+import type { CategoryId, Currency, Expense, ISODate, MonthKey, Rates } from './types'
 
 export interface ExpenseFilter {
   month?: MonthKey
@@ -18,13 +18,17 @@ function normalize(text: string): string {
     .replaceAll('ı', 'i')
 }
 
-export function filterExpenses(expenses: readonly Expense[], filter: ExpenseFilter): Expense[] {
+export function filterExpenses(
+  expenses: readonly Expense[],
+  filter: ExpenseFilter,
+  categories: readonly Category[],
+): Expense[] {
   const text = normalize(filter.text?.trim() ?? '')
   return expenses.filter(
     (expense) =>
       (!filter.month || monthOf(expense.date) === filter.month) &&
       (!filter.category || expense.category === filter.category) &&
-      (!text || normalize(`${expense.note} ${getCategory(expense.category).label}`).includes(text)),
+      (!text || normalize(`${expense.note} ${getCategory(expense.category, categories).label}`).includes(text)),
   )
 }
 
@@ -46,15 +50,15 @@ export function listMonths(expenses: readonly Expense[]): MonthKey[] {
 }
 
 /**
- * Réécrit les dépenses dans la devise du budget, avec leur taux d'époque, puis
- * au taux du jour pour l'affichage. Totaux et budget suivent ainsi la même
+ * Réécrit les dépenses dans la devise du budget, avec leurs taux d'époque, puis
+ * aux taux du jour pour l'affichage. Totaux et budget suivent ainsi la même
  * règle : passer de l'euro à la livre ne change pas la réponse.
  */
-export function toReference(expenses: readonly Expense[], reference: Currency, rate: number): Expense[] {
+export function toReference(expenses: readonly Expense[], reference: Currency, rates: Rates): Expense[] {
   return expenses.map((expense) => ({
     ...expense,
-    amount: valueIn(expense, reference),
+    amount: valueIn(expense, reference, rates),
     currency: reference,
-    rate,
+    rates,
   }))
 }

@@ -1,4 +1,13 @@
-import { ChartNoAxesGantt, ChartNoAxesCombined, House, List, Plus, Settings, type LucideIcon } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  ChartNoAxesGantt,
+  ChartNoAxesCombined,
+  House,
+  List,
+  Plus,
+  Settings,
+  type LucideIcon,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useApp } from '../state/AppState'
 import { useUI } from '../state/UIState'
@@ -33,7 +42,7 @@ export function Shell({ route, children }: Props) {
       <header className="topbar">
         <div className="topbar-inner">
           <a className="logo" href="#/">
-            Cüzdan
+            Wallet
           </a>
           <nav className="nav" aria-label="Pages">
             {NAV.map(({ route: target, label, icon: Icon }) => (
@@ -42,6 +51,10 @@ export function Shell({ route, children }: Props) {
                 <span>{label}</span>
               </a>
             ))}
+            <a className="nav-wide" href="#/convertir" aria-current={route === 'convertir' ? 'page' : undefined}>
+              <ArrowLeftRight size={20} strokeWidth={1.75} aria-hidden />
+              <span>Convertir</span>
+            </a>
             <button type="button" className="nav-add" onClick={() => openExpense()} aria-label="Ajouter une dépense">
               <Plus size={24} aria-hidden />
             </button>
@@ -52,6 +65,14 @@ export function Shell({ route, children }: Props) {
               value={data.settings.display}
               onChange={(display) => dispatch({ type: 'settings/update', settings: { display } })}
             />
+            <a
+              className="icon-button nav-compact"
+              href="#/convertir"
+              aria-label="Convertir une somme"
+              aria-current={route === 'convertir' ? 'page' : undefined}
+            >
+              <ArrowLeftRight size={20} strokeWidth={1.75} aria-hidden />
+            </a>
             <a
               className="icon-button"
               href="#/reglages"

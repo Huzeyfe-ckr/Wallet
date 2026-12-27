@@ -54,6 +54,11 @@
   display: none;
 }
 
+.topbar .nav-compact {
+  display: none;
+}
+
+
 .topbar-tools {
   display: flex;
   align-items: center;
@@ -107,8 +112,21 @@ h2 {
   font-size: 1.0625rem;
 }
 
-/* Téléphone : la navigation passe en bas, sous le pouce. */
-@media (max-width: 760px) {
+h3 {
+  font-size: 1rem;
+}
+
+/* Téléphone et tablette : la navigation passe en bas, sous le pouce. */
+@media (max-width: 1080px) {
+  /* La barre du bas garde quatre pages : « Convertir » devient une icône en haut. */
+  .nav .nav-wide {
+    display: none;
+  }
+
+  .topbar .nav-compact {
+    display: inline-grid;
+  }
+
   .topbar-inner {
     gap: 8px;
   }
@@ -196,7 +214,9 @@ h2 {
   .dashboard > .half {
     grid-column: span 6;
   }
+}
 
+@media (max-width: 1080px) {
   /* Le bouton d'ajout se place au milieu de la barre. */
   .nav a:nth-of-type(n + 3) {
     order: 2;

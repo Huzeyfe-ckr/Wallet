@@ -1,5 +1,5 @@
 import { spentByCategory, sumAmounts } from './budget'
-import { CATEGORIES, type Category } from './categories'
+import type { Category } from './categories'
 import { addMonths } from './dates'
 import type { Currency, Expense, MonthKey } from './types'
 
@@ -19,12 +19,17 @@ export interface Breakdown {
 }
 
 /** Répartition du mois, de la plus grosse catégorie à la plus petite. */
-export function breakdown(expenses: readonly Expense[], month: MonthKey, currency: Currency): Breakdown {
+export function breakdown(
+  expenses: readonly Expense[],
+  month: MonthKey,
+  currency: Currency,
+  known: readonly Category[],
+): Breakdown {
   const spent = spentByCategory(expenses, month, currency)
   const before = spentByCategory(expenses, addMonths(month, -1), currency)
   const total = sumAmounts(spent)
 
-  const categories = CATEGORIES.map((category) => ({
+  const categories = known.map((category) => ({
     category,
     amount: spent[category.id] ?? 0,
     share: total === 0 ? 0 : (spent[category.id] ?? 0) / total,

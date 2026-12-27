@@ -16,7 +16,7 @@ const count = (total: number, word: string) => `${total} ${word}${total > 1 ? 's
 
 /** Export, sauvegarde, restauration et remise à zéro. */
 export function DataSection() {
-  const { data, dispatch } = useApp()
+  const { data, dispatch, categories, rates } = useApp()
   const { notify } = useUI()
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState(false)
@@ -54,7 +54,7 @@ export function DataSection() {
         <button
           type="button"
           className="button primary"
-          onClick={() => download(`cuzdan-sauvegarde-${todayISO()}.json`, serialize(data), 'application/json')}
+          onClick={() => download(`wallet-sauvegarde-${todayISO()}.json`, serialize(data), 'application/json')}
         >
           <Download size={18} aria-hidden /> Sauvegarder
         </button>
@@ -65,7 +65,7 @@ export function DataSection() {
           type="button"
           className="button"
           disabled={data.expenses.length === 0}
-          onClick={() => download(`cuzdan-depenses-${todayISO()}.csv`, toCSV(data.expenses), 'text/csv')}
+          onClick={() => download(`wallet-depenses-${todayISO()}.csv`, toCSV(data.expenses, rates, categories), 'text/csv')}
         >
           Exporter en CSV
         </button>
@@ -73,7 +73,7 @@ export function DataSection() {
       <input ref={input} type="file" accept="application/json,.json" hidden onChange={read} aria-label="Sauvegarde" />
       {error && (
         <p className="error" role="alert">
-          Ce fichier n’est pas une sauvegarde Cüzdan valide. Tes données n’ont pas changé.
+          Ce fichier n’est pas une sauvegarde Wallet valide. Tes données n’ont pas changé.
         </p>
       )}
       <button type="button" className="button danger" onClick={() => setPending({ kind: 'effacer' })}>
@@ -89,7 +89,7 @@ export function DataSection() {
             <p>
               {pending.kind === 'restaurer'
                 ? `Elle contient ${count(pending.data.expenses.length, 'dépense')}. Elle remplacera ${count(data.expenses.length, 'dépense')} enregistrée${data.expenses.length > 1 ? 's' : ''} ici.`
-                : `${count(data.expenses.length, 'dépense')}, ton budget, tes rentrées et tes dépenses fixes seront effacés.`}
+                : `${count(data.expenses.length, 'dépense')}, ton budget, tes rentrées, tes catégories et tes dépenses fixes seront effacés.`}
             </p>
             <div className="form-actions">
               <button type="button" className="button" onClick={() => setPending(null)}>

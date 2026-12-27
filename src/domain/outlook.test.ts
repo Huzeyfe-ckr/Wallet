@@ -9,7 +9,7 @@ const make = (date: string, amount: number, category: Expense['category'] = 'cou
   date,
   amount,
   currency: 'EUR',
-  rate: 55,
+  rates: { TRY: 55 },
   category,
   note: '',
 })
@@ -68,12 +68,12 @@ it('donne la même réponse en euros et en livres, même si le taux a bougé', (
   const lira = (date: string, amount: number, then: number): Expense => ({
     ...make(date, amount),
     currency: 'TRY',
-    rate: then,
+    rates: { TRY: then },
   })
-  const expenses = toReference([lira('2027-01-03', 1000000, 50), lira('2027-01-12', 800000, 55)], 'EUR', rate)
+  const expenses = toReference([lira('2027-01-03', 1000000, 50), lira('2027-01-12', 800000, 55)], 'EUR', { TRY: rate })
   const inEuros = monthOutlook({ expenses, budget: 80000, today: '2027-01-22', currency: 'EUR' })
   const inLira = monthOutlook({ expenses, budget: 80000 * rate, today: '2027-01-22', currency: 'TRY' })
   // Un centime d'euro près, l'arrondi de la division.
-  expect(Math.abs(inLira.leftToday - convert(inEuros.leftToday, 'EUR', 'TRY', rate))).toBeLessThanOrEqual(rate)
-  expect(inLira.left).toBe(convert(inEuros.left, 'EUR', 'TRY', rate))
+  expect(Math.abs(inLira.leftToday - convert(inEuros.leftToday, 'EUR', 'TRY', { TRY: rate }))).toBeLessThanOrEqual(rate)
+  expect(inLira.left).toBe(convert(inEuros.left, 'EUR', 'TRY', { TRY: rate }))
 })

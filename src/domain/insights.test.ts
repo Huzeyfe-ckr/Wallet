@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CATEGORIES } from './categories'
 import { findInsights } from './insights'
 import type { Expense } from './types'
 
@@ -8,17 +9,18 @@ const make = (date: string, amount: number, category: Expense['category'] = 'cou
   date,
   amount,
   currency: 'EUR',
-  rate: 50,
+  rates: { TRY: 50 },
   category,
   note: '',
 })
 
 const base = {
+  categories: CATEGORIES,
   budget: {},
   month: '2027-03',
   today: '2027-03-10',
   currency: 'EUR' as const,
-  rate: 50,
+  rates: { TRY: 50 },
   stay: null,
   reserved: 0,
   format: (amount: number) => `${Math.round(amount / 100)} €`,

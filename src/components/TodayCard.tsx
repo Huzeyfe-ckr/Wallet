@@ -1,8 +1,10 @@
+import { Plus } from 'lucide-react'
 import { formatMonth, monthOf } from '../domain/dates'
 import { convert, formatMoney } from '../domain/money'
 import type { MonthOutlook } from '../domain/outlook'
 import { useApp } from '../state/AppState'
 import { useMoney } from '../state/useMoney'
+import { useUI } from '../state/UIState'
 
 /** Le chiffre qui compte : combien dépenser aujourd'hui. */
 interface Props {
@@ -13,8 +15,9 @@ interface Props {
 }
 
 export function TodayCard({ outlook, budget, reserved }: Props) {
-  const { data, today } = useApp()
+  const { rates, today } = useApp()
   const money = useMoney()
+  const { openExpense } = useUI()
   const month = formatMonth(monthOf(today)).split(' ')[0]
   const other = money.currency === 'EUR' ? 'TRY' : 'EUR'
   const { leftToday, left, projection } = outlook
@@ -32,13 +35,16 @@ export function TodayCard({ outlook, budget, reserved }: Props) {
         </h1>
         <p className="hero">{money.format(Math.abs(over ? left : leftToday), true)}</p>
         <p className="muted">
-          soit {formatMoney(convert(Math.abs(over ? left : leftToday), money.currency, other, data.settings.rate), other, true)}
+          soit {formatMoney(convert(Math.abs(over ? left : leftToday), money.currency, other, rates), other, true)}
           {', '}
           {outlook.daysLeft === 1
             ? `dernier jour de ${month}`
             : `encore ${outlook.daysLeft} jours en ${month}`}
         </p>
       </div>
+      <button type="button" className="button primary" onClick={() => openExpense()}>
+        <Plus size={18} aria-hidden /> Ajouter une dépense
+      </button>
       <dl className="tiles">
         <div>
           <dt>Dépensé ce mois</dt>

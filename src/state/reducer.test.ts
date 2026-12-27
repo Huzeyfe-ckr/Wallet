@@ -7,7 +7,7 @@ const expense: Expense = {
   date: '2027-01-04',
   amount: 100,
   currency: 'TRY',
-  rate: 55,
+  rates: { TRY: 55 },
   category: 'courses',
   note: '',
 }
@@ -34,5 +34,21 @@ describe('reducer', () => {
     expect(data.expenses).toHaveLength(1)
     data = reducer(data, { type: 'expense/remove', id: 'net:2027-01' })
     expect(reducer(data, { type: 'recurring/apply', today: '2027-01-11' })).toBe(data)
+  })
+
+  it('déplace dans Divers ce que contenait une catégorie supprimée', () => {
+    const category = { id: 'perso-1', label: 'Voyages', kind: 'envie' as const, icon: 'avion' }
+    let data = reducer(emptyData, { type: 'category/save', category })
+    data = {
+      ...data,
+      expenses: [{ ...expense, category: 'perso-1' }, { ...expense, id: 'b' }],
+      recurring: [{ ...internet, category: 'perso-1' }],
+      budget: { currency: 'EUR', amounts: { 'perso-1': 5000, divers: 1000, courses: 2000 } },
+    }
+    data = reducer(data, { type: 'category/remove', id: 'perso-1' })
+    expect(data.categories).toEqual([])
+    expect(data.expenses.map(({ category }) => category)).toEqual(['divers', 'courses'])
+    expect(data.recurring[0]!.category).toBe('divers')
+    expect(data.budget.amounts).toEqual({ divers: 6000, courses: 2000 })
   })
 })

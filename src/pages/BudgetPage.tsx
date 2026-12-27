@@ -12,18 +12,17 @@ import { useMoney } from '../state/useMoney'
 import { useUI } from '../state/UIState'
 
 export function BudgetPage() {
-  const { data, dispatch, aggregated, today } = useApp()
+  const { data, dispatch, aggregated, rates, today } = useApp()
   const { notify } = useUI()
   const money = useMoney()
   const [month, setMonth] = useState(monthOf(today))
   const [editing, setEditing] = useState(false)
-  const { rate } = data.settings
 
   const spent = useMemo(
     () => spentByCategory(aggregated, month, money.currency),
     [aggregated, month, money.currency],
   )
-  const budget = useMemo(() => budgetIn(data.budget, money.currency, rate), [data.budget, money.currency, rate])
+  const budget = useMemo(() => budgetIn(data.budget, money.currency, rates), [data.budget, money.currency, rates])
   const total = sumAmounts(budget)
 
   return (
@@ -67,7 +66,7 @@ export function BudgetPage() {
         <Dialog title="Budget mensuel" onClose={() => setEditing(false)}>
           <BudgetForm
             budget={data.budget}
-            rate={rate}
+            rates={rates}
             onCancel={() => setEditing(false)}
             onSubmit={(next) => {
               dispatch({ type: 'budget/set', budget: next })

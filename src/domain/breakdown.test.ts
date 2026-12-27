@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { CATEGORIES } from './categories'
 import { breakdown } from './breakdown'
 import type { Expense } from './types'
 
@@ -7,7 +8,7 @@ const make = (date: string, amount: number, category: Expense['category']): Expe
   date,
   amount,
   currency: 'EUR',
-  rate: 55,
+  rates: { TRY: 55 },
   category,
   note: '',
 })
@@ -21,6 +22,7 @@ it('trie les catégories et sépare besoins et envies', () => {
     ],
     '2027-01',
     'EUR',
+    CATEGORIES,
   )
   expect(result).toMatchObject({ total: 4000, besoins: 3000, envies: 1000 })
   expect(result.categories.map(({ category, share, previous }) => [category.id, share, previous])).toEqual([
@@ -30,5 +32,5 @@ it('trie les catégories et sépare besoins et envies', () => {
 })
 
 it('supporte un mois vide', () => {
-  expect(breakdown([], '2027-01', 'EUR')).toEqual({ total: 0, besoins: 0, envies: 0, categories: [] })
+  expect(breakdown([], '2027-01', 'EUR', CATEGORIES)).toEqual({ total: 0, besoins: 0, envies: 0, categories: [] })
 })

@@ -1,6 +1,6 @@
 import { countDays } from './dates'
 import { convert, valueIn } from './money'
-import type { Currency, Expense, Income, ISODate, Stay } from './types'
+import type { Currency, Expense, Income, ISODate, Rates, Stay } from './types'
 
 export interface StayOutlook {
   phase: 'avant' | 'pendant' | 'fini'
@@ -21,14 +21,14 @@ interface Input {
   today: ISODate
   currency: Currency
   /** Taux du jour, pour afficher le solde dans la devise choisie. */
-  rate: number
+  rates: Rates
 }
 
-export function stayOutlook({ expenses, incomes, stay, today, currency, rate }: Input): StayOutlook {
+export function stayOutlook({ expenses, incomes, stay, today, currency, rates }: Input): StayOutlook {
   // Le solde se calcule en euros aux taux d'époque, puis se convertit au taux du jour.
   const total = (entries: readonly (Expense | Income)[]) =>
-    entries.reduce((sum, entry) => sum + valueIn(entry, 'EUR'), 0)
-  const show = (amount: number) => convert(amount, 'EUR', currency, rate)
+    entries.reduce((sum, entry) => sum + valueIn(entry, 'EUR', rates), 0)
+  const show = (amount: number) => convert(amount, 'EUR', currency, rates)
 
   const received = total(incomes.filter(({ date }) => date <= today))
   const spent = total(expenses.filter(({ date }) => date <= today))
