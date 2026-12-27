@@ -13,12 +13,21 @@ export const emptyData: AppData = {
 
 export type Action =
   | { type: 'expense/add'; expense: Expense }
+  | { type: 'expense/update'; expense: Expense }
+  | { type: 'expense/remove'; id: string }
   | { type: 'settings/update'; settings: Partial<Settings> }
 
 export function reducer(data: AppData, action: Action): AppData {
   switch (action.type) {
     case 'expense/add':
       return { ...data, expenses: [...data.expenses, action.expense] }
+    case 'expense/update':
+      return {
+        ...data,
+        expenses: data.expenses.map((expense) => (expense.id === action.expense.id ? action.expense : expense)),
+      }
+    case 'expense/remove':
+      return { ...data, expenses: data.expenses.filter((expense) => expense.id !== action.id) }
     case 'settings/update':
       return { ...data, settings: { ...data.settings, ...action.settings } }
   }

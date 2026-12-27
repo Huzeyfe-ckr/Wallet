@@ -1,4 +1,4 @@
-import type { ISODate } from './types'
+import type { ISODate, MonthKey } from './types'
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
@@ -32,4 +32,15 @@ const shortFormat = new Intl.DateTimeFormat('fr-FR', {
 /** « 4 janv. 2027 » */
 export function formatShortDate(date: ISODate): string {
   return shortFormat.format(toUTC(date))
+}
+
+const monthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+export function monthOf(date: ISODate): MonthKey {
+  return date.slice(0, 7)
+}
+
+/** « janvier 2027 » */
+export function formatMonth(month: MonthKey): string {
+  return monthFormat.format(toUTC(`${month}-01`))
 }

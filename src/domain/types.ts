@@ -14,6 +14,9 @@ export type Currency = 'TRY' | 'EUR'
 /** Date locale au format AAAA-MM-JJ. */
 export type ISODate = string
 
+/** Mois au format AAAA-MM. */
+export type MonthKey = string
+
 export interface Expense {
   id: string
   date: ISODate

@@ -1,6 +1,7 @@
 import { List, Plus, Settings, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useApp } from '../state/AppState'
+import { useUI } from '../state/UIState'
 import { CurrencySwitch } from './CurrencySwitch'
 
 interface NavItem {
@@ -13,12 +14,12 @@ const NAV: NavItem[] = [{ route: '', label: 'Dépenses', icon: List }]
 
 interface Props {
   route: string
-  onAdd: () => void
   children: ReactNode
 }
 
-export function Shell({ route, onAdd, children }: Props) {
+export function Shell({ route, children }: Props) {
   const { data, dispatch } = useApp()
+  const { openExpense } = useUI()
 
   return (
     <>
@@ -34,7 +35,7 @@ export function Shell({ route, onAdd, children }: Props) {
                 <span>{label}</span>
               </a>
             ))}
-            <button type="button" className="nav-add" onClick={onAdd} aria-label="Ajouter une dépense">
+            <button type="button" className="nav-add" onClick={() => openExpense()} aria-label="Ajouter une dépense">
               <Plus size={24} aria-hidden />
             </button>
           </nav>
@@ -52,7 +53,7 @@ export function Shell({ route, onAdd, children }: Props) {
             >
               <Settings size={20} strokeWidth={1.75} aria-hidden />
             </a>
-            <button type="button" className="button add-wide" onClick={onAdd}>
+            <button type="button" className="button add-wide" onClick={() => openExpense()}>
               <Plus size={18} aria-hidden /> Ajouter
             </button>
           </div>
