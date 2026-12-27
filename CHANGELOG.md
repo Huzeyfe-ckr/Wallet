@@ -3,6 +3,18 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.0] - 2026-12-27
+
+### Ajouté
+- Dépenses fixes ajoutées seules chaque mois et mises de côté dans le montant du jour (US-12).
+- Export CSV, sauvegarde et restauration des données (US-13).
+- Taux de change mis à jour en un clic (US-14).
+- App installable et utilisable hors ligne, publication sur GitHub Pages (US-15).
+
+### Corrigé
+- Le montant du jour est le même en euros et en livres quand le taux a bougé dans le mois.
+- Annuler une restauration ou un effacement est bien enregistré.
+
 ## [0.3.0] - 2026-12-27
 
 ### Ajouté
