@@ -6,6 +6,13 @@ d'arrondi (`0.1 + 0.2`). Chaque montant est un entier, en centimes ou en kuruş.
 **Taux figé par dépense.** La livre baisse vite. Un café payé en février garde le
 taux de février : son prix en euros ne change plus ensuite.
 
+**L'euro comme pivot.** L'app garde une seule table, le nombre d'unités de chaque
+devise pour 1 euro. Dollar vers livre passe par l'euro. Une dépense ne fige que
+les taux utiles : sa devise, celle du budget et la livre.
+
+**Un poste à 0 se partage au prorata.** Les plus gros postes reçoivent plus. Le
+logement et les factures ne reçoivent rien, car leur montant ne se choisit pas.
+
 **Un seul calcul, deux affichages.** Les totaux et les graphiques se calculent
 dans la devise du budget, puis se convertissent au taux du jour. Sans cette
 règle, l'accueil donnait 5 € par jour en euros et l'équivalent de 7 € en livres.
