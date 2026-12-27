@@ -49,3 +49,22 @@ export function addMonths(month: MonthKey, count: number): MonthKey {
   const [year, index] = month.split('-').map(Number) as [number, number]
   return new Date(Date.UTC(year, index - 1 + count, 1)).toISOString().slice(0, 7)
 }
+
+const DAY = 86_400_000
+
+export function addDays(date: ISODate, count: number): ISODate {
+  return new Date(toUTC(date).getTime() + count * DAY).toISOString().slice(0, 10)
+}
+
+/** Nombre de jours de `from` à `to`, les deux compris. */
+export function countDays(from: ISODate, to: ISODate): number {
+  return Math.round((toUTC(to).getTime() - toUTC(from).getTime()) / DAY) + 1
+}
+
+export function firstDay(month: MonthKey): ISODate {
+  return `${month}-01`
+}
+
+export function lastDay(month: MonthKey): ISODate {
+  return addDays(firstDay(addMonths(month, 1)), -1)
+}

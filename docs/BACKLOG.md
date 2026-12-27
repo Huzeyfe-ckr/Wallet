@@ -79,7 +79,8 @@ taux de change bouge. Il faut savoir chaque jour ce qu'il reste à dépenser.
 - Chaque catégorie montre dépensé, budget et reste, avec un signal à 80 % et à 100 %.
 
 **US-06**
-- Le montant par jour = budget restant ÷ jours restants, aujourd'hui compris.
+- Le montant du jour = budget restant ce matin ÷ jours restants, aujourd'hui compris, moins ce qui est déjà dépensé aujourd'hui.
+- La prévision de fin de mois projette les dépenses courantes ; logement et factures comptent tels quels.
 - Sans budget, l'app propose d'en créer un au lieu d'afficher des zéros.
 
 **US-07**

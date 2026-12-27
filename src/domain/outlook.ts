@@ -1,0 +1,58 @@
+import { getCategory } from './categories'
+import { countDays, firstDay, lastDay, monthOf } from './dates'
+import { valueIn } from './money'
+import type { Currency, Expense, ISODate } from './types'
+
+export interface MonthOutlook {
+  spent: number
+  /** Budget moins dépenses ; négatif si le budget est dépassé. */
+  left: number
+  /** Jours restants dans le mois, aujourd'hui compris. */
+  daysLeft: number
+  spentToday: number
+  /** Ce qu'il reste à dépenser aujourd'hui pour finir le mois dans le budget. */
+  leftToday: number
+  /** Total prévu en fin de mois, ou `null` s'il est trop tôt pour le dire. */
+  projection: number | null
+}
+
+/** En dessous, un seul gros achat fausserait la prévision. */
+const MIN_DAYS_FOR_PROJECTION = 5
+
+export function monthOutlook(
+  expenses: readonly Expense[],
+  budget: number,
+  today: ISODate,
+  currency: Currency,
+): MonthOutlook {
+  const month = monthOf(today)
+  let spent = 0
+  let spentToday = 0
+  let fixed = 0
+  let current = 0
+
+  for (const expense of expenses) {
+    if (monthOf(expense.date) !== month) continue
+    const value = valueIn(expense, currency)
+    spent += value
+    if (expense.date === today) spentToday += value
+    if (getCategory(expense.category).fixed) fixed += value
+    else if (expense.date <= today) current += value
+  }
+
+  const daysLeft = countDays(today, lastDay(month))
+  const elapsed = countDays(firstDay(month), today)
+  const allowance = Math.floor((budget - (spent - spentToday)) / daysLeft)
+
+  return {
+    spent,
+    left: budget - spent,
+    daysLeft,
+    spentToday,
+    leftToday: allowance - spentToday,
+    projection:
+      elapsed < MIN_DAYS_FOR_PROJECTION
+        ? null
+        : Math.round(fixed + (current / elapsed) * countDays(firstDay(month), lastDay(month))),
+  }
+}
