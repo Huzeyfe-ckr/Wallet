@@ -15,7 +15,7 @@ export function CategoryBudgets({ spent, budget }: { spent: Amounts; budget: Amo
       {rows.map(({ id, label }) => {
         const used = spent[id] ?? 0
         const limit = budget[id] ?? 0
-        const level = budgetLevel(used, limit)
+        const level = budgetLevel(id, used, limit)
         const left = limit - used
         return (
           <li key={id} className="budget-row">

@@ -46,6 +46,11 @@ describe('budgetLevel', () => {
     [0, 0, 'ok'],
     [10, 0, 'atteint'],
   ])('%i dépensés sur %i : %s', (spent, budget, level) => {
-    expect(budgetLevel(spent, budget)).toBe(level)
+    expect(budgetLevel('courses', spent, budget)).toBe(level)
+  })
+
+  it('n’alerte pas pour un loyer payé dans les limites', () => {
+    expect(budgetLevel('logement', 100, 100)).toBe('ok')
+    expect(budgetLevel('logement', 101, 100)).toBe('atteint')
   })
 })
