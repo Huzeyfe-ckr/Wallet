@@ -15,6 +15,7 @@ export type Action =
   | { type: 'expense/add'; expense: Expense }
   | { type: 'expense/update'; expense: Expense }
   | { type: 'expense/remove'; id: string }
+  | { type: 'data/replace'; data: AppData }
   | { type: 'settings/update'; settings: Partial<Settings> }
 
 export function reducer(data: AppData, action: Action): AppData {
@@ -28,6 +29,8 @@ export function reducer(data: AppData, action: Action): AppData {
       }
     case 'expense/remove':
       return { ...data, expenses: data.expenses.filter((expense) => expense.id !== action.id) }
+    case 'data/replace':
+      return action.data
     case 'settings/update':
       return { ...data, settings: { ...data.settings, ...action.settings } }
   }
