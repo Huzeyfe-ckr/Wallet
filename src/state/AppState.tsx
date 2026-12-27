@@ -35,6 +35,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // Rien n'a changé depuis la dernière écriture : on n'écrit pas.
     if (data === saved.current) return
     saved.current = data
+    // Demande au navigateur de ne pas effacer ces données pour faire de la place.
+    void navigator.storage?.persist?.()
     setSaveFailed(!save(data))
   }, [data])
 
