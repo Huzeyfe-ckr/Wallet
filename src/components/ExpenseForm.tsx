@@ -1,15 +1,15 @@
 import { useId, useState, type FormEvent } from 'react'
 import { CATEGORIES } from '../domain/categories'
 import { todayISO } from '../domain/dates'
-import { convert, formatInput, formatMoney, formatRate, parseAmount } from '../domain/money'
+import { formatInput, parseAmount } from '../domain/money'
 import type { CategoryId, Currency, Expense } from '../domain/types'
+import { AmountField } from './AmountField'
 import { CategoryIcon } from './CategoryIcon'
-import { CurrencySwitch } from './CurrencySwitch'
 
 export type ExpenseDraft = Omit<Expense, 'id'>
 
 interface Errors {
-  amount?: string
+  amount?: boolean
   category?: string
   date?: string
 }
@@ -34,14 +34,11 @@ export function ExpenseForm({ rate: currentRate, initial, onSubmit, onCancel, on
   const [note, setNote] = useState(initial?.note ?? '')
   const [errors, setErrors] = useState<Errors>({})
 
-  const other: Currency = currency === 'TRY' ? 'EUR' : 'TRY'
-  const preview = parseAmount(amount)
-
   function submit(event: FormEvent) {
     event.preventDefault()
     const parsed = parseAmount(amount)
     const found: Errors = {}
-    if (parsed === null) found.amount = 'Entre un montant supérieur à zéro, par exemple 120 ou 85,50.'
+    if (parsed === null) found.amount = true
     if (!category) found.category = 'Choisis une catégorie.'
     if (!date) found.date = 'Choisis une date.'
     setErrors(found)
@@ -51,33 +48,14 @@ export function ExpenseForm({ rate: currentRate, initial, onSubmit, onCancel, on
 
   return (
     <form className="form" onSubmit={submit} noValidate>
-      <div className="field">
-        <label htmlFor={`${id}-amount`}>Montant</label>
-        <div className="amount">
-          <input
-            id={`${id}-amount`}
-            inputMode="decimal"
-            autoComplete="off"
-            data-autofocus
-            placeholder="0,00"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-            aria-invalid={Boolean(errors.amount)}
-            aria-describedby={errors.amount ? `${id}-amount-error` : undefined}
-          />
-          <CurrencySwitch label="Devise de la dépense" value={currency} onChange={setCurrency} />
-        </div>
-        <p className="muted">
-          {preview === null
-            ? formatRate(rate)
-            : `Soit ${formatMoney(convert(preview, currency, other, rate), other)} (${formatRate(rate)})`}
-        </p>
-        {errors.amount && (
-          <p className="error" id={`${id}-amount-error`} role="alert">
-            {errors.amount}
-          </p>
-        )}
-      </div>
+      <AmountField
+        value={amount}
+        currency={currency}
+        rate={rate}
+        error={Boolean(errors.amount)}
+        onChange={setAmount}
+        onCurrencyChange={setCurrency}
+      />
 
       <fieldset className="field">
         <legend>Catégorie</legend>

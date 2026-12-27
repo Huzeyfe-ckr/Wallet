@@ -40,6 +40,14 @@ describe('monthOutlook', () => {
     expect(monthOutlook([make('2027-01-02', 5000)], 80000, '2027-01-04', 'EUR').projection).toBeNull()
   })
 
+  it('raccourcit le mois d’arrivée et celui du retour', () => {
+    const stay = { start: '2027-01-11', end: '2027-01-25' }
+    const outlook = monthOutlook([make('2027-01-12', 10000)], 80000, '2027-01-20', 'EUR', stay)
+    expect(outlook.daysLeft).toBe(6)
+    // 100 € en 10 jours de présence, sur 15 jours de séjour ce mois-ci.
+    expect(outlook.projection).toBe(15000)
+  })
+
   it('ignore les autres mois', () => {
     expect(monthOutlook([make('2026-12-31', 5000)], 80000, '2027-01-04', 'EUR').spent).toBe(0)
   })

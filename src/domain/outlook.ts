@@ -1,13 +1,13 @@
 import { getCategory } from './categories'
 import { countDays, firstDay, lastDay, monthOf } from './dates'
 import { valueIn } from './money'
-import type { Currency, Expense, ISODate } from './types'
+import type { Currency, Expense, ISODate, Stay } from './types'
 
 export interface MonthOutlook {
   spent: number
   /** Budget moins dépenses ; négatif si le budget est dépassé. */
   left: number
-  /** Jours restants dans le mois, aujourd'hui compris. */
+  /** Jours restants dans le mois ou jusqu'au retour, aujourd'hui compris. */
   daysLeft: number
   spentToday: number
   /** Ce qu'il reste à dépenser aujourd'hui pour finir le mois dans le budget. */
@@ -24,8 +24,16 @@ export function monthOutlook(
   budget: number,
   today: ISODate,
   currency: Currency,
+  stay: Stay | null = null,
 ): MonthOutlook {
   const month = monthOf(today)
+  let from = firstDay(month)
+  let to = lastDay(month)
+  // Le mois d'arrivée et le mois du retour sont plus courts.
+  if (stay && stay.start <= today && today <= stay.end) {
+    if (stay.start > from) from = stay.start
+    if (stay.end < to) to = stay.end
+  }
   let spent = 0
   let spentToday = 0
   let fixed = 0
@@ -40,8 +48,8 @@ export function monthOutlook(
     else if (expense.date <= today) current += value
   }
 
-  const daysLeft = countDays(today, lastDay(month))
-  const elapsed = countDays(firstDay(month), today)
+  const daysLeft = countDays(today, to)
+  const elapsed = countDays(from, today)
   const allowance = Math.floor((budget - (spent - spentToday)) / daysLeft)
 
   return {
@@ -53,6 +61,6 @@ export function monthOutlook(
     projection:
       elapsed < MIN_DAYS_FOR_PROJECTION
         ? null
-        : Math.round(fixed + (current / elapsed) * countDays(firstDay(month), lastDay(month))),
+        : Math.round(fixed + (current / elapsed) * countDays(from, to)),
   }
 }
