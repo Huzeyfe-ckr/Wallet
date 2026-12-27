@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { convert, formatMoney, parseAmount, valueIn } from './money'
+import { convert, formatInput, formatMoney, parseAmount, valueIn } from './money'
 
 describe('parseAmount', () => {
   it.each([
@@ -38,4 +38,8 @@ describe('convert', () => {
   it('utilise le taux figé de la dépense', () => {
     expect(valueIn({ amount: 50000, currency: 'TRY', rate: 50 }, 'EUR')).toBe(1000)
   })
+})
+
+it('remet un montant dans le champ sans le changer', () => {
+  for (const amount of [8550, 12000, 99, 125005]) expect(parseAmount(formatInput(amount))).toBe(amount)
 })

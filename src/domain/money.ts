@@ -20,6 +20,11 @@ export function parseAmount(input: string): number | null {
   return Number.isSafeInteger(amount) && amount > 0 ? amount : null
 }
 
+/** Remet des centimes dans un champ de saisie : 8550 devient « 85,50 ». */
+export function formatInput(amount: number): string {
+  return (amount / 100).toFixed(amount % 100 === 0 ? 0 : 2).replace('.', ',')
+}
+
 const formatters = new Map<string, Intl.NumberFormat>()
 
 /** Affiche des centimes en monnaie. `round` masque les centimes. */
